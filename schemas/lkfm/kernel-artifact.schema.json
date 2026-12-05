@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/blob/main/schemas/lkfm/kernel-artifact.schema.json",
+  "title": "LKFM Kernel Artifact",
+  "description": "Provenance and qualification record for a kernel package or image; this contract does not authorize installation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "artifact_id", "source", "build", "target", "artifact_digest", "qualification", "lifecycle"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "artifact_id": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "revision"],
+      "properties": {
+        "repository": { "type": "string", "format": "uri" },
+        "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "patchset_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "toolchain", "config_digest", "result"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1 },
+        "toolchain": { "type": "string", "minLength": 1 },
+        "config_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "result": { "enum": ["passed", "failed", "incomplete"] },
+        "evidence_uri": { "type": "string", "format": "uri" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["architecture", "kernel_release"],
+      "properties": {
+        "architecture": { "enum": ["i386", "x86_64", "armv7", "aarch64", "riscv64", "loongarch64", "other"] },
+        "kernel_release": { "type": "string", "minLength": 1 },
+        "profile_id": { "type": "string" },
+        "hardware_evidence": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "artifact_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["verified", "unverified", "unsigned", "invalid", "not-applicable"] },
+        "identity": { "type": "string" },
+        "evidence_uri": { "type": "string", "format": "uri" }
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "checks"],
+      "properties": {
+        "status": { "enum": ["pending", "failed", "qualified", "revoked"] },
+        "checks": { "type": "array", "items": { "type": "string" } },
+        "security_review": { "enum": ["pending", "passed", "failed", "not-required"] }
+      }
+    },
+    "lifecycle": { "enum": ["discovered", "planned", "built", "assessed", "qualified", "staged", "installed", "active", "retired"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "qualification": { "properties": { "status": { "const": "qualified" } }, "required": ["status"] } } },
+      "then": {},
+      "else": {
+        "properties": {
+          "lifecycle": { "enum": ["discovered", "planned", "built", "assessed", "retired"] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "lifecycle": { "enum": ["staged", "installed", "active"] } }, "required": ["lifecycle"] },
+      "then": {
+        "properties": {
+          "qualification": { "properties": { "status": { "const": "qualified" }, "security_review": { "const": "passed" } }, "required": ["status", "security_review"] },
+          "build": { "properties": { "result": { "const": "passed" } }, "required": ["result"] }
+        }
+      }
+    }
+  ]
+}
