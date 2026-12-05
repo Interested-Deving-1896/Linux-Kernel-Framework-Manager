@@ -23,8 +23,10 @@ This repository is in its bootstrap and integration phase. The source projects r
 
 - `docs/architecture.md` — system boundaries, responsibilities, and data flow.
 - `docs/migration/source-inventory.md` — source audit, migration sequence, and unresolved provenance/licensing findings.
-- `manifests/components.yaml` — component registry and source revision anchors.
-- `schemas/lkfm/component.schema.json` — component manifest contract.
+- `manifests/components.json` — canonical component registry and source revision anchors.
+- `schemas/lkfm/component-registry.schema.json` — registry contract.
+- `schemas/lkfm/kernel-artifact.schema.json` — artifact provenance and qualification contract.
+- `tests/test_contract_schemas.py` — schema and fail-closed policy tests.
 
 ## Source repositories
 
@@ -36,7 +38,7 @@ This repository is in its bootstrap and integration phase. The source projects r
 
 ## Licensing and provenance
 
-LKF and LKM currently carry different licensing declarations. LKF's root `LICENSE` is GPL-2.0 text, while its package/reuse metadata also contains GPL-3.0-only declarations; LKM declares GPL-3.0-or-later in `pyproject.toml` and includes GPL-3.0 license material. These inconsistencies require file-level review before source import.
+LKF and LKM currently carry conflicting licensing declarations that require file-level review. LKF's root `LICENSE` contains GPL-2.0 text, while its REUSE metadata and `LICENSES/` also declare GPL-3.0-only. LKM declares GPL-3.0-or-later in `pyproject.toml`, while its REUSE metadata declares GPL-3.0-only.
 
 **This repository intentionally does not declare a single top-level license yet.** Each migrated component and file must retain its original copyright, license, notices, and source provenance. No relicensing is implied by monorepo integration.
 
@@ -49,6 +51,7 @@ LKFM development and CI must not implicitly install or load host kernels/modules
 ## Project status
 
 - [x] LKFM repository bootstrapped.
+- [x] Initial architecture, source anchors, component registry and artifact contract drafted.
 - [ ] LKF/LKM file-level license and dependency audit completed.
 - [ ] LKF/LKM history-preserving source migration completed.
 - [ ] API/provider/backend parity tests completed.
