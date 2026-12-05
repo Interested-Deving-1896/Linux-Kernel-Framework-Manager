@@ -21,6 +21,8 @@ LKF remains the authoritative Linux source/configuration/Kbuild provider. Option
 
 LKM's README describes a Python 3.11+ package with CLI and optional Qt GUI. pyproject.toml declares lkm and lkm-gui entry points, runtime dependencies docopt-ng and requests, and optional PySide6/PyQt6 GUI dependencies. Tests include backend, kernel-version, LKF bridge, local-file provider and system-detection coverage.
 
+**Critical completeness finding:** the inspected GitHub default-branch tree contains no top-level lkm/ Python package directory and no importable lkm package modules, despite pyproject.toml declaring packages = ["lkm"] and the tests referring to lkm.*. The tree contains only six Python test files plus maintenance scripts and one vendored documentation script. This snapshot is therefore not a self-contained installable LKM package as declared. Do not assume the missing package code is represented by the tests or packaging files. pyproject.toml points to https://gitlab.com/OSPF1896/lkm, which the connected GitLab project lookup did not resolve; visible GitLab projects under OpenOS-Project namespaces are mirrors/forks and must not be silently substituted.
+
 Existing provider/backend behavior is the compatibility baseline. In BDFS, KernelManager, LkfBuildProvider, LocalFileProvider, local package installation and last-build installation must be routed through a common LKFM assessment gate before production promotion.
 
 ## Licensing blocker — do not flatten or relicense
