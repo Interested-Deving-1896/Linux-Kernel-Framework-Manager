@@ -13,6 +13,11 @@ def load_json(path: Path):
 
 
 class ContractSchemaTests(unittest.TestCase):
+    def test_all_schema_documents_are_valid(self):
+        for schema_path in sorted(SCHEMA_DIR.glob("*.schema.json")):
+            with self.subTest(schema=schema_path.name):
+                Draft202012Validator.check_schema(load_json(schema_path))
+
     def test_component_registry_is_valid(self):
         schema = load_json(SCHEMA_DIR / "component-registry.schema.json")
         registry = load_json(ROOT / "manifests" / "components.json") if (ROOT / "manifests" / "components.json").exists() else None
