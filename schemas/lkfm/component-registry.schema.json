@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/blob/main/schemas/lkfm/component-registry.schema.json",
+  "title": "LKFM Component Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "framework", "components"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "framework": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "repository", "default_branch", "status", "license_policy"],
+      "properties": {
+        "id": { "const": "lkfm" },
+        "name": { "const": "Linux Kernel Framework Manager" },
+        "repository": { "type": "string", "format": "uri" },
+        "default_branch": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["bootstrap", "development", "stable", "maintenance"] },
+        "license_policy": {
+          "type": "object",
+          "required": ["repository_level_license", "require_spdx_or_explicit_license_evidence", "preserve_upstream_notices", "allow_automatic_relicensing"],
+          "properties": {
+            "repository_level_license": { "type": "string" },
+            "require_spdx_or_explicit_license_evidence": { "type": "boolean" },
+            "preserve_upstream_notices": { "type": "boolean" },
+            "allow_automatic_relicensing": { "const": false }
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "source", "migration_state"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$" },
+          "role": { "type": "string", "minLength": 3 },
+          "source": { "type": "string", "format": "uri" },
+          "observed_revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "observed_files": { "type": "integer", "minimum": 0 },
+          "implementation": { "type": "string" },
+          "minimum_python": { "type": "string" },
+          "migration_state": { "type": "string", "minLength": 3 },
+          "import_policy": { "type": "string" },
+          "license_review": { "type": "string" },
+          "ownership": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "responsibilities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "constraints": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "entry_points": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
