@@ -24,7 +24,10 @@ jobs:
           SOURCE_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           set -euo pipefail
-          git init
+          # This repository uses Git's SHA-256 object format. Initializing the
+          # client repository as SHA-1 causes: "mismatched algorithms:
+          # client sha1; server sha256".
+          git init --object-format=sha256
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git fetch --depth=1 origin "refs/heads/${SOURCE_BRANCH}"
           git checkout --detach FETCH_HEAD
