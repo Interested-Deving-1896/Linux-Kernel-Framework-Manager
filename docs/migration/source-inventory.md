@@ -35,10 +35,11 @@ Existing provider/backend behavior is the compatibility baseline. In BDFS, Kerne
 
 ## Licensing blocker — do not flatten or relicense
 
-The source repositories contain conflicting declarations requiring file-by-file resolution:
+The repositories' original licensing anchors must be separated from later FSA template-pollution artifacts; file-by-file rights review is still required:
 
-- LKF root LICENSE contains GNU GPL version 2 text. Its LICENSES/ directory also contains GPL-3.0-only material, while .reuse/dep5 currently describes the tree as GPL-3.0-only and identifies upstream as fork-sync-all. This conflicts with the root license and project identity.
-- LKM pyproject.toml declares GPL-3.0-or-later; its root LICENSE is GPL version 3 text and LICENSES/GPL-3.0-only.txt is present. Its .reuse/dep5 also identifies upstream as fork-sync-all and declares GPL-3.0-only. Exact grants need confirmation per file.
+- **LKF:** root `LICENSE` is GNU GPL version 2 text, added in the original LKF history on 2026-03-28 by commit `7f3e4477c00e529f48846f65a260d51766d7e1fa` (“Add GPL-2.0 LICENSE”). The current `.reuse/dep5` and `LICENSES/GPL-3.0-only.txt` were both added on 2026-11-03 as FSA “template file” commits (`a7641ccc31483db50e64af0f60e34ed504d23b95` and `34ca0c04837c1fdcf28b127b09a6aaff3407840f`). The dep5 names `fork-sync-all` as upstream and blanket-labels all files GPL-3.0-only, so it is not reliable evidence of LKF's original per-file licensing. The root license text alone does not settle the license grant for every source file.
+- **LKM:** the original root GPLv3 license was added on 2026-03-30 by commit `856e9d77fb570521fb50e18425139ee045586ddd`, whose message describes it as GPL-3.0-or-later; source-bearing branches' `pyproject.toml` independently declares GPL-3.0-or-later. The current `.reuse/dep5` was added separately on 2026-11-03 as an FSA “template file” commit (`d40ab14b62e317303d4a12c2bf483e6bfe2fcce3`), names `fork-sync-all` as upstream and blanket-labels files GPL-3.0-only. It is not reliable evidence of the original LKM package's per-file licensing. Source-bearing branches inspected do not contain this dep5 file.
+- **Cross-component compatibility:** do not assume LKF and LKM can be combined into one derivative work based on these root files alone. Establish exact per-file grants, original upstream rights, contributor/copyright provenance, and compatibility before importing or linking code.
 
 No repository-wide LKFM license is set. Before source transfer, create a per-path license/provenance inventory and resolve contradictory metadata with the rights holder/upstream record. Preserve copyright headers, NOTICE files, SPDX tags, REUSE metadata and third-party license texts. Do not infer that all LKF files share the root license or that all LKM files share one declaration.
 
