@@ -78,3 +78,33 @@ All nine exposed branches were inspected by recursive Git tree. Four source-bear
 The default branch has 201 Git blobs and the LKF default branch has 274 Git blobs (directory tree entries excluded). The LKM source package's disappearance from `main` is traced to the 2026-05-25 template-pollutant cleanup; the current `.reuse/dep5` is a later FSA template file added 2026-11-03. See the corrected LKM inventory above for exact commit anchors and licensing caveats.
 
 No alternate branch has been promoted to canonical and no source was imported. Preserve candidate source history and compare branch contents before migration.
+
+
+## Recovered LKM candidate: CI, workflow and runtime audit (2026-12-08)
+
+Candidate anchor: `Interested-Deving-1896/lkm@c03afdf959161063b06457efb63c034b8c573e94` (`deps/update-infra-2026-05-18`). This branch contains the complete Python package tree, six unit-test modules, `pyproject.toml`, and six GitHub Actions workflows. It has no submodules, lockfile or vendored runtime tree in the inspected recursive tree. Declared runtime dependencies are `docopt-ng>=0.9` and `requests>=2.31`; optional GUI dependencies are PySide6/PyQt6. Dev extras include pytest, pytest-cov, ruff, mypy and PySide6.
+
+### Existing CI evidence and limitations
+
+The candidate commit has a successful CI run, [26034603386](https://github.com/Interested-Deving-1896/lkm/actions/runs/26034603386), with nine completed jobs covering the Ubuntu/Python test matrix, Alpine tests, mypy and three package-manager integration job names. This is useful historical evidence, not an LKFM validation run.
+
+The integration jobs are explicitly non-blocking (`continue-on-error: true`) and their commands end in `|| true`. The inspected tree contains no `tests/integration/` directory or the referenced `test_apt_backend.py`, `test_xbps_backend.py`, or `test_pacman_backend.py` files. Therefore their green job conclusions cannot be treated as integration-test evidence. The hard CI quality gate is the unit-test/lint/type-check matrix. Tighten the workflow and restore real integration tests before relying on package-manager behavior.
+
+### Workflow side effects — do not copy wholesale
+
+- `mirror-osp-to-ooc.yaml` force-pushes all branches and tags to the OOC mirror using `MIRROR_TOKEN` (guarded to run only in `OpenOS-Project-OSP/lkm`). Do not import this cross-repository mutation workflow into LKFM.
+- `trigger-artifact-mirror.yml` uses `SYNC_TOKEN` to dispatch an FSA artifact-mirroring workflow after releases. Keep disabled/omitted until separately designed and authorized for LKFM.
+- `publish.yml` publishes distributions to TestPyPI/PyPI using OIDC (`id-token: write`) on version tags. It requires trusted-publisher configuration and should not be inherited without a deliberate release policy.
+- `appimage.yml` and `flatpak.yml` build release artifacts and upload them to GitHub Releases with `contents: write`; Flatpak also supports manual dispatch. Keep release permissions out of the core LKFM CI workflow.
+- The candidate CI workflow does not declare an explicit top-level least-privilege `permissions` block and uses floating major action tags. Rebuild LKFM CI with explicit read-only permissions and pinned, reviewed actions.
+
+### Runtime safety and integration gaps
+
+- `KernelManager.list_all()` catches and discards every provider exception. This can make a partial or failed inventory look like a complete successful result. LKFM must return structured provider errors and mark inventory incomplete.
+- `KernelManager.install_local()` bypasses normal provider selection and delegates directly to a package backend. `LocalFileProvider.install_from_path()` checks only file existence and extension; it does not verify package identity, architecture, source revision, digest, signature, trust, vulnerability state or target compatibility.
+- `install_last_build()` chooses the first filename match and falls back to any supported package in the output directory. It has no deterministic build manifest or provenance binding. This must be replaced by an exact artifact-manifest lookup.
+- `LkfBuildProvider.install()` builds and then immediately installs the selected package. CLI build/remix commands also expose `--install`. LKFM must split build from promotion and route every install path through the shared fail-closed qualification gate.
+- The NixOS backend edits `/etc/nixos/configuration.nix` or `flake.nix` and runs privileged `nixos-rebuild switch`; apt and other backends invoke privileged package-manager operations. These are real host mutations, not safe inspection operations. Do not execute them in this audit or automatically expose them through LKFM's default path.
+- Existing tests mock package-manager subprocess calls. They are useful unit coverage but do not prove real distro integration, rollback behavior, boot safety or kernel artifact trust.
+
+The recovered source is a credible migration candidate, not production-ready LKFM integration. Preserve its source commit and history; first reconcile per-file grants, inspect all candidate-branch diffs, harden inventory/error semantics, implement the common artifact gate, separate build/plan from host mutation, and replace unsafe or unrelated automation.
