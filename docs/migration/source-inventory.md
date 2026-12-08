@@ -60,3 +60,14 @@ No repository-wide LKFM license is set. Before source transfer, create a per-pat
 ## Operational boundary
 
 This inventory is read-only. No source repositories were modified, no source import was performed, no workflows were dispatched, and no host kernel, module, bootloader, EFI/NVRAM, firmware or production system was changed.
+
+
+## Expanded LKM branch audit (2026-12-08)
+
+The LKM completeness check was extended beyond the default branch. The repository currently exposes these nine branches: `main`, `deps/update-infra-2026-05-11`, `deps/update-infra-2026-05-18`, `feat/aqce-offline-foundation`, `feat/flatpak-appimage`, `feat/flatpak-real-hashes`, `integration/lkf-lkm-kernel-assurance`, and two `upstream-commits/OpenOS-Project-OSP/lkm/*` snapshot branches dated 2026-07-02 and 2026-08-12.
+
+Recursive tree inspection of the default branch and all four non-default feature/integration/upstream branch heads found no `lkm/` Python package directory and no importable `lkm.*` modules. The default branch's `pkg/` directory contains distribution packaging metadata/build recipes (AppImage, AUR, Debian, Flatpak and RPM), not the declared Python runtime package. The integration branch also contains tests importing the absent package; it does not restore the implementation. The upstream snapshot branches inspected likewise contain no Python package implementation. This makes the missing-package finding branch-wide for all currently exposed branches inspected, not merely a default-branch omission.
+
+The current default branch contains 201 Git blobs (plus 32 tree entries), matching the earlier 201-file inventory count. The LKF default branch contains 274 blobs (plus 39 tree entries). These are Git tree blob counts, not a claim that every blob is source code.
+
+No alternate branch was promoted or substituted as canonical. The declared GitLab repository URL remains unresolved through the available GitHub-only inspection path; canonical LKM source provenance is still unverified. Source import remains blocked.
