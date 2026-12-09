@@ -108,3 +108,34 @@ The integration jobs are explicitly non-blocking (`continue-on-error: true`) and
 - Existing tests mock package-manager subprocess calls. They are useful unit coverage but do not prove real distro integration, rollback behavior, boot safety or kernel artifact trust.
 
 The recovered source is a credible migration candidate, not production-ready LKFM integration. Preserve its source commit and history; first reconcile per-file grants, inspect all candidate-branch diffs, harden inventory/error semantics, implement the common artifact gate, separate build/plan from host mutation, and replace unsafe or unrelated automation.
+
+
+## UKM source inventory and relationship to LKM (2026-12-09)
+
+Repository: [Interested-Deving-1896/ukm](https://github.com/Interested-Deving-1896/ukm). Observed default branch: `main`; observed head: `43827c0970e1c2fe3fdf3ed1f503324f2c41796e`. The current README describes a Python 3.11+ kernel-management application with a shared CLI/optional Qt GUI core, distro providers and package backends, Debian packaging, desktop notification workflows, and tests. The package namespace is `ukm`; entry points are `ukm.cli.main:main` and `ukm.gui.app:main`.
+
+The current `pyproject.toml` declares GPL-3.0-or-later, runtime dependency `docopt>=0.6.2`, optional PySide6/PyQt6 GUI dependencies, and the `ukm`/`ukm-gui` entry points. The root `LICENSE` contains the GNU GPL version 3 text. This is stronger licensing evidence than the README's generated “license not detected” placeholder, but still does not establish every file's authorship, third-party origin or per-file grant. Complete a file-level audit before importing or combining UKM with LKF/LKM.
+
+### Relationship to LKM — material provenance clue
+
+LKM's recovered source history includes commit `a262caa69083574282f35db8a57ce1d8969467bf` dated 2026-03-30, with message “feat: merge lkf + ukm into lkm”. This explicitly identifies UKM as an input to the LKM implementation. UKM's own history continues independently; its 2026-03-30 v0.1.1 commit `25f1374dade35a9a6439cab8fd8728465f2935c0` records further UKM development, including an update command, dry-run behavior, provider-error reporting in the GUI, changelog fixes and expanded tests. This establishes a meaningful lineage relationship, but does not prove that current UKM and the recovered LKM package are identical or that either is the sole canonical implementation.
+
+**Migration decision:** retain UKM and LKM as separate provenance lanes. Treat `lkm@c03afdf959161063b06457efb63c034b8c573e94` (`deps/update-infra-2026-05-18`) as the preferred *provisional recovered LKM snapshot*, not as an authoritative replacement for UKM or as a final canonical upstream. Before import, compare the exact UKM main tree and history against the LKM merge commit and all four LKM source-bearing branches; produce a file-level origin map, identify UKM-only/LKM-only/diverged files, and reconcile tests, dependencies, workflows, license notices and package behavior.
+
+### UKM runtime and workflow controls
+
+UKM's `KernelManager.list_all()` records provider exceptions in `provider_errors` rather than discarding them, which is an improvement over the inspected recovered LKM implementation. However, it still returns a list of entries without a first-class completeness result, so LKFM should normalize both projects to a structured result with `complete`, `provider_errors`, warnings and entries. UKM's `install()`, `remove()`, `hold()`, `unhold()` and `remove_old()` are mutating lifecycle operations; DKMS rebuild/removal is also invoked by install/remove. These must be represented as explicit plans and routed through LKFM authorization, artifact qualification, running-kernel protection and rollback policy. Do not execute them during migration or CI.
+
+The current UKM README documents workflows for mirroring, PPA upload, PR rebasing and artifact mirroring. Treat those as source-project automation, not LKFM runtime components. Inspect workflow permissions, token use, mirror destinations and publishing effects individually; do not copy these workflows wholesale into LKFM. In particular, omit/disable release publishing and cross-repository mutation in the initial monorepo CI.
+
+### Migration status
+
+- [x] Add UKM as a separately identified source component in LKFM architecture and registry.
+- [x] Record current UKM source head, package namespace, entry points and initial license evidence.
+- [x] Record LKM's explicit “merge lkf + ukm into lkm” provenance clue.
+- [ ] Compare UKM main and LKM recovered candidate file-by-file and commit-by-commit.
+- [ ] Audit UKM file-level copyrights, third-party code, dependencies and workflow side effects.
+- [ ] Implement UKM and LKM compatibility adapters against the common LKFM provider/lifecycle contracts.
+- [ ] Run isolated tests and behavior parity without privileged host mutations.
+
+No UKM source code has been imported or modified. No UKM workflows were dispatched, no packages installed, and no host kernel, module, bootloader, EFI/NVRAM, firmware or production system changed.
