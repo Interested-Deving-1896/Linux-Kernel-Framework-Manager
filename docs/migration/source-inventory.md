@@ -139,3 +139,10 @@ The current UKM README documents workflows for mirroring, PPA upload, PR rebasin
 - [ ] Run isolated tests and behavior parity without privileged host mutations.
 
 No UKM source code has been imported or modified. No UKM workflows were dispatched, no packages installed, and no host kernel, module, bootloader, EFI/NVRAM, firmware or production system changed.
+
+
+## Completed UKM/LKM tree comparison (2026-12-09)
+
+A file-level tree comparison is now recorded in [ukm-lkm-lineage-comparison.md](ukm-lkm-lineage-comparison.md). At the inspected anchors, UKM main contains 41 package files, the recovered LKM candidate contains 40, and their normalized package paths overlap at 32 files. Only one corresponding path has an identical Git blob; 31 same-path files differ. UKM has nine package-only paths, LKM has eight package-only paths, and their kernel-version/family/entry data models and dependency declarations differ. UKM's tree contains 42 Actions workflows versus six in the LKM candidate; do not transplant either workflow directory. These findings confirm that the two codebases are related but materially divergent.
+
+This comparison strengthens the decision to retain distinct `ukm` and `lkm` namespaces and build explicit adapters/parity tests. It does not establish a canonical source or complete the per-file license review. The provisional LKM recovery anchor remains provisional. No code was imported.
