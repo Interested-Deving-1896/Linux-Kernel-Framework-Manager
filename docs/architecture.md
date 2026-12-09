@@ -8,7 +8,8 @@ LKFM coordinates kernel build providers, kernel inventory/providers, package bac
 |---|---|---|
 | LKFM core | Contracts, orchestration, provenance, policy, qualification, lifecycle and audit trail | Never trust a tool merely because it is present |
 | LKF | Linux source/build orchestration, configuration, patches, toolchains, Kbuild and build outputs | No implicit host installation |
-| LKM | Kernel inventory, selection, provider discovery, package backends, CLI and optional GUI | Partial provider scan is not a complete inventory |
+| UKM | Independently maintained Python kernel-management application: CLI, optional Qt GUI, providers, distro/package backends, desktop workflows | Preserve UKM namespace and behavior through migration; no automatic privileged operations |
+| LKM | Related kernel-management implementation, provider/backend abstractions and compatibility surface | Keep distinct from UKM until lineage, overlap and parity are established |
 | BDFS | Rootfs, storage, image/deployment integration, hardware/firmware evidence | Does not own Kbuild or LKFM policy |
 | KPort | Target profiles, toolchain/package/initrd qualification, architecture/hardware evidence | Do not infer hardware support from package presence |
 | FSA | Cross-repository orchestration, project automation, provider adapters and evidence transport | No kernel policy or privileged host execution |
@@ -46,14 +47,15 @@ Automated development must not flash firmware/ROM, write SPI, mutate EFI/NVRAM, 
 
 ## Migration strategy
 
-1. Freeze exact source revisions; inventory file trees, licenses, notices, dependencies and entry points.
-2. Preserve source history and origin mapping before import.
-3. Keep LKF and LKM as distinct packages/namespaces initially.
-4. Adapt current LKM providers/backends and LKF command interface.
-5. Build parity fixtures for CLI, GUI, providers, backends, profiles and build outputs.
-6. Route all promotion/install paths through one LKFM assessment gate.
-7. Add stable public API and CLI after parity is measured.
-8. Retire old entry points only after compatibility criteria pass.
+1. Freeze exact source revisions; inventory file trees, licenses, notices, dependencies and entry points for LKF, UKM and LKM.
+2. Preserve source history and record origin mapping before import.
+3. Keep LKF, UKM and LKM as distinct packages/namespaces initially (`lkf`, `ukm`, `lkm`).
+4. Establish a comparative capability matrix for UKM and LKM: providers, backends, CLI commands, GUI workflows, state formats, tests and side effects.
+5. Adapt each implementation behind common LKFM provider/backend contracts without erasing project-specific behavior.
+6. Build parity fixtures for CLI, GUI, providers, backends, profiles and build outputs.
+7. Route all promotion/install paths through one LKFM assessment gate.
+8. Introduce unified public APIs and CLI aliases only after measured parity and compatibility tests.
+9. Retire old entry points only after documented migration criteria pass.
 
 ## Optional integration lanes
 
@@ -68,4 +70,4 @@ Automated development must not flash firmware/ROM, write SPI, mutate EFI/NVRAM, 
 
 LKFM exports qualified kernel artifacts and evidence to BDFS. BDFS supplies rootfs/image/deployment context and hardware/firmware evidence. KPort supplies target/toolchain/package/initrd qualification. Neither may bypass LKFM's artifact assessment gate.
 
-BDFS's embedded LKM and LkfBuildProvider remain operational until parity tests demonstrate that the LKFM adapter preserves behavior and safety. Include local-file, provider, last-build and package-backend paths.
+BDFS's embedded LKM and LkfBuildProvider remain operational until parity tests demonstrate that the LKFM adapters preserve behavior and safety. Include local-file, provider, last-build and package-backend paths. UKM and LKM adapters must converge on the same artifact qualification boundary while retaining distinct source provenance and compatibility surfaces.
