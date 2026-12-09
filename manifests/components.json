@@ -23,7 +23,14 @@
       "implementation": "shell",
       "migration_state": "inventory-recorded",
       "license_review": "blocked-conflicting-root-license-and-reuse-metadata",
-      "ownership": ["kernel-source", "kernel-configuration", "patches-and-profiles", "toolchain-orchestration", "kbuild", "build-artifacts"]
+      "ownership": [
+        "kernel-source",
+        "kernel-configuration",
+        "patches-and-profiles",
+        "toolchain-orchestration",
+        "kbuild",
+        "build-artifacts"
+      ]
     },
     {
       "id": "lkm",
@@ -35,31 +42,87 @@
       "minimum_python": "3.11",
       "migration_state": "inventory-recorded",
       "license_review": "blocked-file-level-and-reuse-metadata-reconciliation",
-      "entry_points": ["lkm.cli.main:main", "lkm.gui.app:main"],
-      "ownership": ["kernel-inventory", "selection", "provider-abstractions", "package-backends", "cli", "optional-qt-gui"]
+      "entry_points": [
+        "lkm.cli.main:main",
+        "lkm.gui.app:main"
+      ],
+      "ownership": [
+        "kernel-inventory",
+        "selection",
+        "provider-abstractions",
+        "package-backends",
+        "cli",
+        "optional-qt-gui"
+      ]
+    },
+    {
+      "id": "ukm",
+      "role": "independent-kernel-management-application-and-provenance-source",
+      "source": "https://github.com/Interested-Deving-1896/ukm",
+      "observed_revision": "43827c0970e1c2fe3fdf3ed1f503324f2c41796e",
+      "implementation": "python",
+      "minimum_python": "3.11",
+      "migration_state": "inventory-recorded",
+      "license_review": "blocked-file-level-and-reuse-metadata-reconciliation",
+      "entry_points": [
+        "ukm.cli.main:main",
+        "ukm.gui.app:main"
+      ],
+      "ownership": [
+        "kernel-inventory",
+        "kernel-selection",
+        "provider-abstractions",
+        "distribution-package-backends",
+        "cli",
+        "optional-qt-gui",
+        "desktop-notifications"
+      ],
+      "constraints": [
+        "preserve-ukm-source-provenance-and-namespace",
+        "compare-against-lkm-merge-and-recovered-source-before-consolidation",
+        "all-mutating-lifecycle-actions-require-lkfm-qualification-and-authorization"
+      ]
     },
     {
       "id": "bdfs",
       "role": "filesystem-rootfs-and-deployment-consumer",
       "source": "https://github.com/Interested-Deving-1896/btrfs-dwarfs-framework",
       "migration_state": "external-adapter-planned",
-      "responsibilities": ["rootfs-and-image-integration", "storage-and-deployment", "hardware-and-firmware-evidence"],
-      "constraints": ["preserve-existing-lkm-provider-compatibility-until-parity", "no-kbuild-ownership"]
+      "responsibilities": [
+        "rootfs-and-image-integration",
+        "storage-and-deployment",
+        "hardware-and-firmware-evidence"
+      ],
+      "constraints": [
+        "preserve-existing-lkm-provider-compatibility-until-parity",
+        "no-kbuild-ownership"
+      ]
     },
     {
       "id": "kport",
       "role": "target-profile-and-toolchain-qualification",
       "source": "https://github.com/Interested-Deving-1896/KPort",
       "migration_state": "external-adapter-planned",
-      "responsibilities": ["target-profiles", "architecture-and-hardware-evidence", "toolchain-package-initrd-qualification"]
+      "responsibilities": [
+        "target-profiles",
+        "architecture-and-hardware-evidence",
+        "toolchain-package-initrd-qualification"
+      ]
     },
     {
       "id": "fsa",
       "role": "cross-repository-orchestration",
       "source": "https://github.com/Interested-Deving-1896/fork-sync-all",
       "migration_state": "external-integration-planned",
-      "responsibilities": ["project-and-repository-automation", "provider-neutral-workflow-orchestration", "evidence-transport"],
-      "constraints": ["no-kernel-lifecycle-policy", "no-privileged-host-kernel-actions"]
+      "responsibilities": [
+        "project-and-repository-automation",
+        "provider-neutral-workflow-orchestration",
+        "evidence-transport"
+      ],
+      "constraints": [
+        "no-kernel-lifecycle-policy",
+        "no-privileged-host-kernel-actions"
+      ]
     }
   ]
 }
