@@ -2,11 +2,13 @@
 
 Linux Kernel Framework Manager (LKFM) is the coordination and policy layer for building, qualifying, selecting, packaging, and managing Linux kernel artifacts across supported distributions and hardware targets.
 
-LKFM is being established as a monorepo that brings together capabilities from three separately traceable kernel projects:
+LKFM is being established as a monorepo that brings together three peer projects under one framework. **LKF, UKM, and LKM sit alongside one another; they are not interchangeable implementations and none replaces another.** Their source histories, package namespaces, notices, and independently maintained capabilities remain separately traceable.
 
 - **Linux Kernel Framework (LKF)** — Linux source acquisition, configuration, patching, toolchain orchestration, Kbuild execution, and build artifacts.
 - **Universal Kernel Manager (UKM)** — the independently maintained Python kernel-management application, including its CLI, optional Qt GUI, provider ecosystem, package backends, distro integration, and desktop workflows.
 - **Linux Kernel Manager (LKM)** — the related kernel-management implementation whose recovered source history records a merge of LKF and UKM into LKM. LKM remains a distinct source/provenance lane until its relationship and parity with UKM are fully reconciled.
+
+LKFM owns shared contracts, orchestration, policy, provenance, artifact qualification, lifecycle authorization, audit evidence, and stable integration APIs. The three peer projects supply their respective capabilities through explicit adapters.
 
 LKFM is in its bootstrap and integration phase. Source projects remain independently traceable until exact revisions, file-level licenses, dependencies, behavior, and tests have been inventoried and migrated with provenance. UKM and LKM are not to be overwritten or treated as interchangeable.
 
@@ -24,6 +26,7 @@ LKFM is in its bootstrap and integration phase. Source projects remain independe
 ## Repository map
 
 - `docs/architecture.md` — system boundaries, responsibilities, and data flow.
+- `docs/architecture/component-topology.md` — explicit peer-project topology and integration rules for LKF, UKM, and LKM.
 - `docs/migration/source-inventory.md` — source audit, migration sequence, and unresolved provenance/licensing findings.
 - `manifests/components.json` — canonical component registry and source revision anchors.
 - `schemas/lkfm/component-registry.schema.json` — registry contract.
