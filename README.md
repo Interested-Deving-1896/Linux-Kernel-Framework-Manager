@@ -31,6 +31,7 @@ LKFM is in its bootstrap and integration phase. Source projects remain independe
 - `manifests/components.json` — canonical component registry and source revision anchors.
 - `schemas/lkfm/component-registry.schema.json` — registry contract.
 - `schemas/lkfm/kernel-artifact.schema.json` — artifact provenance and qualification contract.
+- `schemas/lkfm/provider-inventory-result.schema.json` — fail-closed provider inventory and structured error contract.
 - `tests/test_contract_schemas.py` — schema and fail-closed policy tests.
 
 ## Source repositories
