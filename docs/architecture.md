@@ -4,6 +4,8 @@
 
 LKFM coordinates kernel build providers, kernel inventory/providers, package backends, target profiles, artifact qualification, and lifecycle policy. It does not replace Linux Kbuild or make adjacent compute/foreign-kernel projects interchangeable with Linux OS kernels.
 
+**Composition decision:** LKF, UKM and LKM are three peer projects within LKFM. They sit alongside one another under the framework, with separate source provenance and namespaces (`lkf`, `ukm`, `lkm`). LKFM owns the shared orchestration and policy layer; it does not absorb one peer into another. See [the component topology](component-topology.md).
+
 | Component | Owns | Boundary |
 |---|---|---|
 | LKFM core | Contracts, orchestration, provenance, policy, qualification, lifecycle and audit trail | Never trust a tool merely because it is present |
