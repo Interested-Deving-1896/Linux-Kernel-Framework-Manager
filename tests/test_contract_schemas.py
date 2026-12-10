@@ -97,6 +97,69 @@ class ContractSchemaTests(unittest.TestCase):
         errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(artifact))
         self.assertTrue(errors)
 
+    def test_provider_inventory_complete_result_is_valid(self):
+        schema = load_json(SCHEMA_DIR / "provider-inventory-result.schema.json")
+        result = {
+            "schema_version": 1,
+            "status": "complete",
+            "complete": True,
+            "providers": [
+                {"provider_id": "distro-native", "status": "succeeded", "entries_count": 2}
+            ],
+            "provider_errors": [],
+            "entries": [{"kernel_id": "kernel-a"}, {"kernel_id": "kernel-b"}]
+        }
+        Draft202012Validator(schema).validate(result)
+
+    def test_provider_inventory_partial_result_preserves_error(self):
+        schema = load_json(SCHEMA_DIR / "provider-inventory-result.schema.json")
+        result = {
+            "schema_version": 1,
+            "status": "partial",
+            "complete": False,
+            "providers": [
+                {"provider_id": "distro-native", "status": "succeeded", "entries_count": 2},
+                {"provider_id": "mainline", "status": "failed", "entries_count": 0}
+            ],
+            "provider_errors": [
+                {"provider_id": "mainline", "code": "network-error",
+                 "message": "Provider request timed out", "retryable": True}
+            ],
+            "entries": [{"kernel_id": "kernel-a"}, {"kernel_id": "kernel-b"}]
+        }
+        Draft202012Validator(schema).validate(result)
+
+    def test_provider_inventory_cannot_hide_failure_as_complete(self):
+        schema = load_json(SCHEMA_DIR / "provider-inventory-result.schema.json")
+        result = {
+            "schema_version": 1,
+            "status": "complete",
+            "complete": True,
+            "providers": [
+                {"provider_id": "distro-native", "status": "succeeded", "entries_count": 2},
+                {"provider_id": "mainline", "status": "failed", "entries_count": 0}
+            ],
+            "provider_errors": [],
+            "entries": [{"kernel_id": "kernel-a"}, {"kernel_id": "kernel-b"}]
+        }
+        errors = list(Draft202012Validator(schema).iter_errors(result))
+        self.assertTrue(errors, "a failed provider must prevent a complete inventory result")
+
+    def test_provider_inventory_partial_requires_structured_error(self):
+        schema = load_json(SCHEMA_DIR / "provider-inventory-result.schema.json")
+        result = {
+            "schema_version": 1,
+            "status": "partial",
+            "complete": False,
+            "providers": [
+                {"provider_id": "mainline", "status": "failed", "entries_count": 0}
+            ],
+            "provider_errors": [],
+            "entries": []
+        }
+        errors = list(Draft202012Validator(schema).iter_errors(result))
+        self.assertTrue(errors, "partial inventory must include a structured provider error")
+
 
 if __name__ == "__main__":
     unittest.main()
