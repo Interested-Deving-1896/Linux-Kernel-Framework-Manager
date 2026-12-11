@@ -17,6 +17,7 @@ class LKMAdapterTests(unittest.TestCase):
         result = LKMInventoryAdapter(manager).inventory()
         self.assertTrue(result["complete"])
         self.assertEqual(result["entries"][0]["provider_id"], "apt")
+        self.assertEqual(result["entries"][0]["source"], "lkm")
 
     def test_provider_exception_is_not_swallowed(self):
         def fail(arch, refresh=False):
