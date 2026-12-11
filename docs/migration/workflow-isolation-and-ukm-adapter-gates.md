@@ -85,3 +85,15 @@ The initial adapter should therefore be read-only: discover capabilities, enumer
 - Build the read-only UKM adapter and contract tests before lifecycle operations.
 - Reconcile UKM and LKM behavior without replacing either source lineage.
 - Keep LKFM draft until source rights, adapters, parity, and runtime qualification are independently demonstrated.
+
+
+## Implemented read-only adapter foundation
+
+LKFM now contains two independently injectable adapters:
+
+- `lkfm.adapters.UKMInventoryAdapter` consumes an initialized UKM manager, uses its inventory API and its explicit `provider_errors` mapping, and normalizes entries into the LKFM schema. It does not invoke install/remove/hold/unhold, DKMS, package-manager, or UKM state-write methods.
+- `lkfm.adapters.LKMInventoryAdapter` consumes the recovered LKM manager shape. Because LKM's `list_all()` suppresses provider exceptions, the adapter enumerates each provider's read/list method directly and records each exception instead of relying on the lossy aggregate method. It does not invoke lifecycle methods.
+
+Both adapters are dependency-injected and do not import UKM or LKM at LKFM package import time. This keeps source licensing and optional dependency concerns separate and lets contract tests use fakes. Both emit schema-v1 inventory results, preserve `ukm` versus `lkm` source identity, and fail closed when provider inventory cannot be established. Unit tests exercise success, provider failures, mixed outcomes, empty provider sets, invalid manager inputs, and validation against the shared JSON Schema.
+
+Important limits: these are read-only inventory adapters, not complete runtime integrations. They have not yet been exercised against installed UKM/LKM environments or real distro providers. Provider enumeration may perform provider-defined read/network/cache work; it is not guaranteed offline. The LKM adapter deliberately bypasses LKM's aggregate `list_all()` only because that implementation discards provider errors. No lifecycle methods are exposed through these adapters.
