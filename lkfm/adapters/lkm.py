@@ -68,5 +68,5 @@ class LKMInventoryAdapter:
             "complete": complete,
             "providers": providers,
             "provider_errors": errors,
-            "entries": [_entry_record(entry) for entry in entries],
+            "entries": [_entry_record(entry, source="lkm") for entry in entries],
         }
