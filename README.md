@@ -32,8 +32,9 @@ LKFM is in its bootstrap and integration phase. Source projects remain independe
 - `schemas/lkfm/component-registry.schema.json` — registry contract.
 - `schemas/lkfm/kernel-artifact.schema.json` — artifact provenance and qualification contract.
 - `schemas/lkfm/provider-inventory-result.schema.json` — fail-closed provider inventory and structured error contract.
+- `lkfm/adapters/lkf.py` — allowlisted `lkf.sh remix --dry-run` planner; no build or install execution.
 - `lkfm/adapters/ukm.py` and `lkfm/adapters/lkm.py` — injected, read-only inventory adapters preserving peer provenance.
-- `tests/test_contract_schemas.py`, `tests/test_ukm_adapter.py`, and `tests/test_lkm_adapter.py` — schema, adapter, and fail-closed behavior tests.
+- `tests/test_contract_schemas.py`, `tests/test_lkf_adapter.py`, `tests/test_ukm_adapter.py`, and `tests/test_lkm_adapter.py` — schema, adapter, and fail-closed behavior tests.
 
 ## Source repositories
 
