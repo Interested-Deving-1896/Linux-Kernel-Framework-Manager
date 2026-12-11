@@ -37,7 +37,7 @@ LKFM coordinates kernel build providers, kernel inventory/providers, package bac
 - ProviderResult: provider identity, completeness, data, warnings and structured failures.
 - LifecyclePlan: action, target, authorization, preconditions, dry-run result and rollback strategy.
 
-Provider failures must remain visible. Inventory aggregation reports partial/incomplete state rather than swallowing exceptions and returning a success-shaped empty list. The initial UKM and recovered-LKM adapters are read-only, injected, and normalize to the shared provider-inventory schema; the LKM adapter enumerates providers individually because its aggregate list method suppresses failures. Neither adapter exposes lifecycle mutations.
+Provider failures must remain visible. Inventory aggregation reports partial/incomplete state rather than swallowing exceptions and returning a success-shaped empty list. The initial UKM and recovered-LKM adapters are read-only, injected, and normalize to the shared provider-inventory schema; the LKM adapter enumerates providers individually because its aggregate list method suppresses failures. The LKF adapter is limited to an allowlisted remix dry-run command and never starts a build. None of these adapters exposes lifecycle mutations.
 
 ## Lifecycle and safety
 
