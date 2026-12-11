@@ -97,3 +97,12 @@ LKFM now contains two independently injectable adapters:
 Both adapters are dependency-injected and do not import UKM or LKM at LKFM package import time. This keeps source licensing and optional dependency concerns separate and lets contract tests use fakes. Both emit schema-v1 inventory results, preserve `ukm` versus `lkm` source identity, and fail closed when provider inventory cannot be established. Unit tests exercise success, provider failures, mixed outcomes, empty provider sets, invalid manager inputs, and validation against the shared JSON Schema.
 
 Important limits: these are read-only inventory adapters, not complete runtime integrations. They have not yet been exercised against installed UKM/LKM environments or real distro providers. Provider enumeration may perform provider-defined read/network/cache work; it is not guaranteed offline. The LKM adapter deliberately bypasses LKM's aggregate `list_all()` only because that implementation discards provider errors. No lifecycle methods are exposed through these adapters.
+
+
+## LKF dry-run adapter boundary
+
+LKF's `lkf.sh` exposes many commands with materially different effects. Its README and dispatcher identify `info` as host inspection, `remix --dry-run` as command-plan output, and build/install/image/DKMS/profile operations as potentially mutating. LKFM therefore adds only `LKFRemixDryRunAdapter` at this stage.
+
+The adapter invokes a fixed argument vector through Bash: `lkf.sh remix --dry-run --file <descriptor>`. It does not use a shell command string, and does not expose arbitrary LKF subcommands, build flags, install, DKMS, image writes, or boot operations. It returns the exact command, stdout/stderr, return code and an explicit `executed_build: false` marker. A non-zero planner exit is rejected.
+
+The unit tests mock process execution to verify the fixed argument vector and failure mapping. They do not prove runtime behavior against an installed LKF checkout. Before live use, qualify the dry-run behavior in a disposable workspace and verify the actual entrypoint, descriptor parsing, and output against the pinned LKF revision. Never infer that a user-supplied LKF command is safe merely because the adapter accepts a descriptor path.
