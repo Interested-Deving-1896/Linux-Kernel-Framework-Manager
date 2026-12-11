@@ -21,12 +21,12 @@ def _value(value: Any) -> Any:
     return str(value)
 
 
-def _entry_record(entry: Any) -> dict[str, Any]:
+def _entry_record(entry: Any, *, source: str = "ukm") -> dict[str, Any]:
     version = getattr(entry, "version", None)
     family = getattr(entry, "family", None)
     status = getattr(entry, "status", None)
     return {
-        "source": "ukm",
+        "source": source,
         "provider_id": str(getattr(entry, "provider_id", "unknown")),
         "version": str(version) if version is not None else None,
         "family": _value(family),
