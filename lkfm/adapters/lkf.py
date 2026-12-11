@@ -35,7 +35,7 @@ class LKFRemixDryRunAdapter:
         if not workdir.is_dir():
             raise NotADirectoryError(str(workdir))
 
-        command = [str(self.executable), "remix", "--dry-run", "--file", str(descriptor_path)]
+        command = ["bash", str(self.executable), "remix", "--dry-run", "--file", str(descriptor_path)]
         env = os.environ.copy()
         env["LKF_ROOT"] = str(self.root)
         completed = subprocess.run(
