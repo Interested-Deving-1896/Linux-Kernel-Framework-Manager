@@ -51,6 +51,23 @@ class LKMAdapterTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             LKMInventoryAdapter(object())
 
+    def test_inventory_results_validate_against_shared_schema(self):
+        import json
+        from pathlib import Path
+        from jsonschema import Draft202012Validator
+
+        root = Path(__file__).resolve().parents[1]
+        schema = json.loads((root / "schemas/lkfm/provider-inventory-result.schema.json").read_text())
+        entry = SimpleNamespace(
+            version="6.12", family=SimpleNamespace(value="distro"),
+            provider_id="apt", arch="x86_64", flavor="", description="",
+            status=SimpleNamespace(name="AVAILABLE"), held=False,
+            size_bytes=None, checksum=None, source_url=None
+        )
+        provider = SimpleNamespace(id="apt", list=lambda arch, refresh=False: [entry])
+        manager = SimpleNamespace(providers=[provider], _arch="x86_64")
+        Draft202012Validator(schema).validate(LKMInventoryAdapter(manager).inventory())
+
 
 if __name__ == "__main__":
     unittest.main()
