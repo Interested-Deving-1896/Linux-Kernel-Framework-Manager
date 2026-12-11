@@ -19,7 +19,7 @@ class LKFRemixDryRunAdapterTests(unittest.TestCase):
             with patch("lkfm.adapters.lkf.subprocess.run", return_value=completed) as run:
                 result = LKFRemixDryRunAdapter(root).plan(descriptor)
             args, kwargs = run.call_args
-            self.assertEqual(args[0], [str(entrypoint), "remix", "--dry-run", "--file", str(descriptor)])
+            self.assertEqual(args[0], ["bash", str(entrypoint), "remix", "--dry-run", "--file", str(descriptor)])
             self.assertFalse(kwargs.get("shell", False))
             self.assertFalse(result["executed_build"])
             self.assertEqual(result["status"], "planned")
