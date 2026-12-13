@@ -66,7 +66,7 @@ def evaluate_kernel_vulnerability_gate(
         return result("indeterminate", "A versioned vulnerability policy is required.")
     if assessment.get("schema_version") != 1 or not isinstance(assessment_id, str) or not assessment_id.strip():
         return result("indeterminate", "Assessment schema version or identity is missing.")
-    if assessment.get("artifact_digest") != artifact_digest or not isinstance(artifact_digest, str) or len(artifact_digest) != 71 or not artifact_digest.startswith("sha256:"):
+    if assessment.get("artifact_digest") != artifact_digest or not isinstance(artifact_digest, str) or len(artifact_digest) != 71 or not artifact_digest.startswith("sha256:") or any(c not in "0123456789abcdef" for c in artifact_digest[7:]):
         return result("denied", "Assessment is not bound to the exact artifact digest.")
     source = assessment.get("source")
     if not isinstance(source, Mapping) or source.get("revision") != source_revision:
@@ -92,8 +92,11 @@ def evaluate_kernel_vulnerability_gate(
     if age < 0 or age > max_age:
         return result("indeterminate", "Vulnerability database is future-dated or older than the policy freshness limit.")
     assessed_at = _parse_time(assessment.get("assessed_at"))
-    if assessed_at is None or assessed_at > now:
-        return result("indeterminate", "Assessment timestamp is missing, invalid, or future-dated.")
+    max_assessment_age = policy.get("max_assessment_age_seconds")
+    if assessed_at is None or assessed_at > now or not isinstance(max_assessment_age, int) or isinstance(max_assessment_age, bool) or max_assessment_age <= 0:
+        return result("indeterminate", "Assessment timestamp or assessment freshness policy is missing or invalid.")
+    if (now - assessed_at).total_seconds() > max_assessment_age:
+        return result("indeterminate", "Vulnerability assessment is older than the policy freshness limit.")
     findings = assessment.get("findings")
     if not isinstance(findings, list):
         return result("indeterminate", "Structured vulnerability findings are missing.")
