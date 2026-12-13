@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/blob/main/schemas/lkfm/component.schema.json",
+  "title": "LKFM Component Descriptor",
+  "description": "Versioned provenance-aware descriptor for an LKFM component or external integration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "role", "source", "migration_state", "license_review"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$" },
+    "role": { "type": "string", "minLength": 3 },
+    "source": { "type": "string", "format": "uri" },
+    "observed_revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "observed_files": { "type": "integer", "minimum": 0 },
+    "implementation": { "type": "string" },
+    "minimum_python": { "type": "string" },
+    "migration_state": {
+      "type": "string",
+      "enum": ["planned", "inventory-recorded", "license-review", "ready-to-import", "imported", "parity-verified", "retired"]
+    },
+    "license_review": {
+      "type": "string",
+      "enum": ["not-started", "blocked-conflicting-root-license-and-reuse-metadata", "blocked-file-level-and-reuse-metadata-reconciliation", "in-progress", "approved"]
+    },
+    "import_policy": { "type": "string" },
+    "ownership": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "responsibilities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "constraints": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "entry_points": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+  }
+}
