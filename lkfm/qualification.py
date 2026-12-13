@@ -68,9 +68,11 @@ def evaluate_kernel_artifact_qualification(
     def add(code: str, detail: str, decision: str = "indeterminate") -> None:
         reasons.append({"code": code, "detail": detail, "decision": decision})
 
-    def allowlist(value: Any, key: str) -> bool:
+    def allowlist(value: Any, key: str) -> bool | None:
         configured = policy.get(key)
-        return isinstance(configured, (list, tuple)) and bool(configured) and value in configured
+        if not isinstance(configured, (list, tuple)) or not configured:
+            return None
+        return value in configured
 
     source = artifact.get("source")
     build = artifact.get("build")
@@ -95,9 +97,15 @@ def evaluate_kernel_artifact_qualification(
             add("build-failed", "Build provider reports failure.", "blocked")
         elif build.get("result") != "passed":
             add("build-incomplete", "Build did not positively report a pass.")
-        if not allowlist(build.get("provider"), "allowed_build_providers"):
+        provider_allowed = allowlist(build.get("provider"), "allowed_build_providers")
+        if provider_allowed is None:
+            add("build-provider-policy-missing", "Policy must define a non-empty allowed_build_providers list.")
+        elif not provider_allowed:
             add("build-provider-unapproved", "Build provider is not in the qualification policy allowlist.", "blocked")
-        if not allowlist(build.get("toolchain"), "allowed_toolchains"):
+        toolchain_allowed = allowlist(build.get("toolchain"), "allowed_toolchains")
+        if toolchain_allowed is None:
+            add("toolchain-policy-missing", "Policy must define a non-empty allowed_toolchains list.")
+        elif not toolchain_allowed:
             add("toolchain-unapproved", "Toolchain is not in the qualification policy allowlist.", "blocked")
         if not _digest(build.get("config_digest")):
             add("config-digest-invalid", "Build configuration digest is missing or malformed.")
@@ -105,7 +113,10 @@ def evaluate_kernel_artifact_qualification(
     if not isinstance(target, Mapping):
         add("target-evidence-missing", "Target profile evidence is missing.")
     else:
-        if not allowlist(target.get("architecture"), "allowed_architectures"):
+        architecture_allowed = allowlist(target.get("architecture"), "allowed_architectures")
+        if architecture_allowed is None:
+            add("architecture-policy-missing", "Policy must define a non-empty allowed_architectures list.")
+        elif not architecture_allowed:
             add("target-architecture-unapproved", "Target architecture is missing or not allowed by policy.", "blocked")
         required_profile = policy.get("require_profile_id", False)
         if required_profile and (not isinstance(target.get("profile_id"), str) or not target["profile_id"].strip()):
