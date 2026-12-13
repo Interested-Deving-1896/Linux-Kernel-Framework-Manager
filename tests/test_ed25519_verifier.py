@@ -1,6 +1,10 @@
 import base64
 import hashlib
+import json
 import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, FormatChecker
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -78,6 +82,22 @@ class Ed25519EnvelopeVerifierTests(unittest.TestCase):
         )
         self.assertEqual(self.evaluate(verifier)["decision"], "indeterminate")
 
+
+
+    def test_signed_envelope_matches_versioned_schema(self):
+        schema_path = Path(__file__).resolve().parents[1] / "schemas" / "lkfm" / "signature-evidence-envelope.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(self.envelope)
+
+    def test_envelope_schema_rejects_unexpected_fields(self):
+        schema_path = Path(__file__).resolve().parents[1] / "schemas" / "lkfm" / "signature-evidence-envelope.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        invalid = dict(self.envelope, unexpected="not-allowed")
+        self.assertTrue(list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(invalid)))
+
+    def test_verifier_rejects_unexpected_envelope_fields(self):
+        self.envelope["unexpected"] = "not-allowed"
+        self.assertEqual(self.evaluate()["decision"], "indeterminate")
 
 if __name__ == "__main__":
     unittest.main()
