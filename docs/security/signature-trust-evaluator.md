@@ -66,3 +66,8 @@ other credentials must remain in dedicated signing infrastructure. The evaluator
 consumes this policy shape through dependency injection. The schema does not
 provision trust roots, rotate keys, or establish the security of the verifier or
 revocation provider.
+
+
+The policy schema is validated by the repository's full unittest discovery. It
+is not a runtime trust-root store and does not imply that any fingerprint is
+currently controlled by a verified signer.
