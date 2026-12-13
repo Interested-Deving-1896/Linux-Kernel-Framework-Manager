@@ -104,6 +104,26 @@ class SignatureTrustEvaluatorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bind_verified_signature_to_artifact({"artifact_digest": self.digest}, decision)
 
+    def test_incomplete_forged_verified_decision_cannot_be_bound(self):
+        forged = {
+            "schema_version": 1, "decision": "verified",
+            "artifact_digest": self.digest,
+            "signature_evidence_uri": "https://evidence.example/signature.json",
+            "signer": {"identity": "release-ci", "key_fingerprint": self.fingerprint}
+        }
+        with self.assertRaises(ValueError):
+            bind_verified_signature_to_artifact(
+                {"artifact_digest": self.digest, "signature": {}}, forged
+            )
+
+    def test_verified_decision_with_failed_verification_flags_cannot_be_bound(self):
+        decision = self.evaluate()
+        decision["verification"]["identity_trusted"] = False
+        with self.assertRaises(ValueError):
+            bind_verified_signature_to_artifact(
+                {"artifact_digest": self.digest, "signature": {}}, decision
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
