@@ -127,8 +127,32 @@ def bind_verified_signature_to_artifact(
     """
     if not isinstance(artifact, Mapping) or not isinstance(decision, Mapping):
         raise ValueError("artifact and trust decision must be mappings")
-    if decision.get("decision") != "verified":
-        raise ValueError("only a verified trust decision can be bound to an artifact")
+    if decision.get("schema_version") != 1 or decision.get("decision") != "verified":
+        raise ValueError("only a version-1 verified trust decision can be bound to an artifact")
+    policy = decision.get("policy")
+    evaluation = decision.get("evaluation")
+    verification = decision.get("verification")
+    if not isinstance(policy, Mapping) or not all(
+        isinstance(policy.get(key), str) and policy[key].strip()
+        for key in ("policy_id", "policy_version")
+    ):
+        raise ValueError("verified trust decision must include a versioned policy identity")
+    if not isinstance(evaluation, Mapping) or not all(
+        isinstance(evaluation.get(key), str) and evaluation[key].strip()
+        for key in ("evaluated_at", "verifier")
+    ):
+        raise ValueError("verified trust decision must include evaluation provenance")
+    if not isinstance(verification, Mapping) or not (
+        verification.get("signature_valid") is True
+        and verification.get("artifact_digest_match") is True
+        and verification.get("identity_trusted") is True
+        and verification.get("revocation_status") == "good"
+        and isinstance(verification.get("algorithm"), str)
+        and verification.get("algorithm").strip()
+    ):
+        raise ValueError("verified trust decision is missing required positive verification evidence")
+    if not isinstance(decision.get("reason"), str) or not decision["reason"].strip():
+        raise ValueError("verified trust decision must include an explanatory reason")
     artifact_digest = artifact.get("artifact_digest")
     if decision.get("artifact_digest") != artifact_digest or not _is_sha256(artifact_digest):
         raise ValueError("trust decision digest does not match the exact artifact digest")
