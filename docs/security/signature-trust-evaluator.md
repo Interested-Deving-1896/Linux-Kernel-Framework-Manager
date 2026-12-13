@@ -1,0 +1,35 @@
+# Signature trust evaluator
+
+The LKFM trust evaluator is a deterministic policy layer around injected evidence
+providers. It is deliberately not a cryptographic implementation and does not
+download evidence, retrieve keys, contact revocation services, or promote artifacts.
+
+## Inputs
+
+- Exact artifact digest (sha256 followed by 64 lowercase hexadecimal characters).
+- Signature evidence URI, signer identity, key fingerprint and algorithm.
+- Versioned policy identity with an explicit algorithm allowlist and signer-to-key
+  fingerprint allowlist.
+- Injected signature verifier returning a boolean verification result and the
+  exact digest covered by the signature.
+- Injected revocation checker returning good, revoked, unknown or not-checked.
+
+## Decision rules
+
+- A signer/key pair or algorithm outside policy is rejected.
+- Invalid signatures, digest mismatch and revoked keys are rejected.
+- Missing/malformed verifier evidence, verifier exceptions, revocation lookup
+  failures, and unknown/not-checked revocation state are indeterminate.
+- Only a valid signature over the exact requested artifact digest, from an
+  allowlisted signer/key, with revocation status good, yields verified.
+- Invalid API inputs raise ValueError; callers must treat that as no trust
+  decision and must not promote the artifact.
+
+## Security boundary
+
+The evaluator returns evidence conforming to the trust-decision schema. It does
+not prove that an injected verifier or revocation provider is trustworthy, define
+trust-root rotation, enforce transparency-log freshness, or authorize staging,
+installation, module loading, boot changes, or activation. Production adapters
+must be independently reviewed, pinned, tested offline and in disposable
+environments. No secrets or private signing keys belong in LKFM policy files.
