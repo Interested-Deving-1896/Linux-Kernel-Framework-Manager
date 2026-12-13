@@ -140,6 +140,47 @@
         "evidence_uri": {
           "type": "string",
           "format": "uri"
+        },
+        "trust_decision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decision",
+            "artifact_digest",
+            "signature_evidence_uri",
+            "signer"
+          ],
+          "properties": {
+            "decision": {
+              "const": "verified"
+            },
+            "artifact_digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "signature_evidence_uri": {
+              "type": "string",
+              "format": "uri"
+            },
+            "signer": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "identity",
+                "key_fingerprint"
+              ],
+              "properties": {
+                "identity": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "key_fingerprint": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -241,7 +282,8 @@
             "required": [
               "status",
               "identity",
-              "evidence_uri"
+              "evidence_uri",
+              "trust_decision"
             ]
           }
         },
@@ -313,7 +355,8 @@
             "required": [
               "status",
               "identity",
-              "evidence_uri"
+              "evidence_uri",
+              "trust_decision"
             ]
           }
         },
