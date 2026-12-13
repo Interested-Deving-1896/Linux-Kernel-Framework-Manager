@@ -45,9 +45,17 @@ class ContractSchemaTests(unittest.TestCase):
                 "status": "verified", "identity": "ci-signing-identity",
                 "evidence_uri": "https://example.invalid/attestations/linux-6.12.1",
                 "trust_decision": {
-                    "decision": "verified", "artifact_digest": "sha256:" + "c" * 64,
+                    "schema_version": 1, "decision": "verified",
+                    "policy": {"policy_id": "lkfm-ci", "policy_version": "1"},
+                    "evaluation": {"evaluated_at": "2026-12-13T00:00:00Z", "verifier": "test-verifier"},
+                    "artifact_digest": "sha256:" + "c" * 64,
                     "signature_evidence_uri": "https://example.invalid/attestations/linux-6.12.1",
-                    "signer": {"identity": "ci-signing-identity", "key_fingerprint": "sha256:" + "d" * 64}
+                    "signer": {"identity": "ci-signing-identity", "key_fingerprint": "sha256:" + "d" * 64},
+                    "verification": {
+                        "signature_valid": True, "artifact_digest_match": True,
+                        "identity_trusted": True, "revocation_status": "good", "algorithm": "ed25519"
+                    },
+                    "reason": "All signature trust checks passed."
                 }
             },
             "qualification": {
