@@ -45,6 +45,13 @@ class SignatureTrustEvaluatorTests(unittest.TestCase):
         self.assertEqual(decision["decision"], "rejected")
         self.assertFalse(decision["verification"]["artifact_digest_match"])
 
+    def test_invalid_signature_is_rejected(self):
+        decision = self.evaluate(verifier=lambda *args: {
+            "signature_valid": False, "signed_artifact_digest": self.digest
+        })
+        self.assertEqual(decision["decision"], "rejected")
+        self.assertFalse(decision["verification"]["signature_valid"])
+
     def test_untrusted_signer_is_rejected_before_verifier(self):
         called = []
         decision = self.evaluate(verifier=lambda *args: called.append(args), signer="unknown")
