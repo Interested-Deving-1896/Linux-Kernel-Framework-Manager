@@ -73,6 +73,8 @@ def evaluate_kernel_vulnerability_gate(
             "unresolved_findings": unresolved or [],
         }
 
+    if assessment_sha256 == "unknown":
+        return result("indeterminate", "Assessment contains values that cannot be canonically fingerprinted.")
     if not isinstance(policy_id, str) or not policy_id.strip() or not isinstance(policy_version, str) or not policy_version.strip():
         return result("indeterminate", "A versioned vulnerability policy is required.")
     if assessment.get("schema_version") != 1 or not isinstance(assessment_id, str) or not assessment_id.strip():
