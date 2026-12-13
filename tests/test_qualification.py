@@ -1,6 +1,8 @@
 import hashlib
 import json
 import unittest
+from pathlib import Path
+from jsonschema import Draft202012Validator, FormatChecker
 
 from lkfm.qualification import evaluate_kernel_artifact_qualification
 
@@ -143,6 +145,18 @@ class CentralQualificationTests(unittest.TestCase):
         before = json.dumps(artifact, sort_keys=True)
         self.evaluate(artifact)
         self.assertEqual(json.dumps(artifact, sort_keys=True), before)
+
+    def test_decision_record_matches_schema(self):
+        schema = json.loads(Path("schemas/lkfm/artifact-qualification-decision.schema.json").read_text(encoding="utf-8"))
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(self.evaluate())
+
+    def test_indeterminate_decision_record_matches_schema(self):
+        artifact = self.artifact()
+        artifact.pop("signature")
+        result = self.evaluate(artifact)
+        self.assertEqual(result["decision"], "indeterminate")
+        schema = json.loads(Path("schemas/lkfm/artifact-qualification-decision.schema.json").read_text(encoding="utf-8"))
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(result)
 
     def test_naive_evaluation_time_is_rejected(self):
         with self.assertRaises(ValueError):
