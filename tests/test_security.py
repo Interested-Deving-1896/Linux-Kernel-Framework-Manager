@@ -31,6 +31,7 @@ class KernelVulnerabilityGateTests(unittest.TestCase):
             "policy_version": "1",
             "allowed_scanners": ["approved-scanner"],
             "max_database_age_seconds": 86400,
+            "max_assessment_age_seconds": 3600,
         }
 
     def evaluate(self, assessment=None, **kwargs):
@@ -67,6 +68,13 @@ class KernelVulnerabilityGateTests(unittest.TestCase):
 
     def test_artifact_digest_mismatch_is_denied(self):
         self.assertEqual(self.evaluate(artifact_digest="sha256:" + "c" * 64)["decision"], "denied")
+
+    def test_malformed_artifact_digest_is_denied(self):
+        self.assertEqual(self.evaluate(artifact_digest="sha256:" + "g" * 64)["decision"], "denied")
+
+    def test_stale_assessment_is_indeterminate(self):
+        old = self.assessment(assessed_at="2026-12-13T10:00:00Z")
+        self.assertEqual(self.evaluate(old)["decision"], "indeterminate")
 
     def test_source_revision_mismatch_is_denied(self):
         self.assertEqual(self.evaluate(source_revision="c" * 40)["decision"], "denied")
