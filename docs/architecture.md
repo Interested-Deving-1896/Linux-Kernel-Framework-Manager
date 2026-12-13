@@ -26,7 +26,7 @@ LKFM coordinates kernel build providers, kernel inventory/providers, package bac
 6. Promote only when all required gates pass. Missing or contradictory evidence fails closed.
 7. Operate through explicit lifecycle actions; inspect/plan/dry-run are defaults.
 
-## Initial contracts
+## Artifact signature trust decisions\n\nThe `signature-trust-decision.schema.json` contract records the named trust policy and version, evaluation timestamp and verifier, artifact digest, signature-evidence URI, signer identity and key fingerprint, signature validity, digest binding, identity trust, revocation status, and a human-readable reason. A `verified` decision is structurally impossible unless signature validity, artifact-digest match, trusted identity, and a `good` revocation result are all asserted. Rejected and indeterminate decisions require an explanation.\n\nThis schema validates the shape and consistency of a trust-evaluation record; it does not perform cryptographic verification, fetch revocation data, define the policy's trust roots or algorithm allowlist, or authorize artifact promotion/installation. Those remain runtime responsibilities and must fail closed when evidence is missing, stale, unverifiable, or contradictory.\n\n## Initial contracts
 
 - ComponentDescriptor: identity, source, revision, license evidence, capabilities, dependencies and lifecycle.
 - KernelSource: upstream, exact commit/tag, patch set and source integrity.
