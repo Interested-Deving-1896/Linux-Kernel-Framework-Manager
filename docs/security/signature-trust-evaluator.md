@@ -71,3 +71,23 @@ revocation provider.
 The policy schema is validated by the repository's full unittest discovery. It
 is not a runtime trust-root store and does not imply that any fingerprint is
 currently controlled by a verified signer.
+
+
+## Ed25519 detached-signature verifier
+
+LKFM provides an optional `Ed25519EnvelopeVerifier` using the maintained
+`cryptography` package. It verifies a version-1 LKFM detached-signature envelope
+over canonical JSON containing the exact artifact digest, signer identity,
+algorithm, and public-key fingerprint. The fingerprint is recomputed from the
+resolved raw Ed25519 public key before signature checking.
+
+Evidence loading and public-key resolution are injected callables. The verifier
+does not fetch URLs, open files, retrieve secrets, or access private keys.
+Callers must compute the artifact digest from the actual artifact bytes before
+evaluation; this verifier authenticates the digest claim, not artifact storage
+or transport. Revocation remains a separate injected provider and must return
+`good` before the overall evaluator can return `verified`.
+
+The optional dependency is declared in `requirements-security.txt`; development
+tests include it. Production deployments must pin and review dependencies and
+independently secure evidence/key resolvers.
