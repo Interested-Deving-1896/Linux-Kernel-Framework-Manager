@@ -31,7 +31,7 @@ LKFM is in its bootstrap and integration phase. Source projects remain independe
 - `manifests/components.json` — canonical component registry and source revision anchors.
 - `schemas/lkfm/component-registry.schema.json` — registry contract.
 - `schemas/lkfm/kernel-artifact.schema.json` — artifact provenance and qualification contract; qualified artifacts require passed security review, successful build evidence, and verified signature identity/evidence.
-- `schemas/lkfm/provider-inventory-result.schema.json` — fail-closed provider inventory and structured error contract.\n- `schemas/lkfm/signature-trust-decision.schema.json` — auditable, fail-closed signature trust decision contract; evidence only, not a cryptographic verifier or install authorization.
+- `schemas/lkfm/provider-inventory-result.schema.json` — fail-closed provider inventory and structured error contract.\n- `schemas/lkfm/signature-trust-decision.schema.json` — auditable, fail-closed signature trust decision contract; evidence only, not a cryptographic verifier or install authorization.\n- `lkfm/trust.py` — offline policy evaluator around injected signature-verification and revocation providers.\n- `docs/security/signature-trust-evaluator.md` — evaluator policy rules and security boundaries.
 - `lkfm/adapters/lkf.py` — allowlisted `lkf.sh remix --dry-run` planner; no build or install execution.
 - `lkfm/adapters/ukm.py` and `lkfm/adapters/lkm.py` — injected, read-only inventory adapters preserving peer provenance.
 - `tests/test_contract_schemas.py`, `tests/test_lkf_adapter.py`, `tests/test_ukm_adapter.py`, and `tests/test_lkm_adapter.py` — schema, adapter, and fail-closed behavior tests.
