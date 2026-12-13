@@ -279,5 +279,34 @@ class ContractSchemaTests(unittest.TestCase):
         errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(decision))
         self.assertTrue(errors, "indeterminate trust decisions must include an explanation")
 
+    def test_kernel_vulnerability_assessment_schema_is_valid(self):
+        schema = load_json(SCHEMA_DIR / "kernel-vulnerability-assessment.schema.json")
+        assessment = {
+            "schema_version": 1, "assessment_id": "scan-001",
+            "assessed_at": "2026-12-13T12:00:00Z",
+            "artifact_digest": "sha256:" + "a" * 64,
+            "source": {"repository": "https://example.invalid/linux.git", "revision": "b" * 40},
+            "target": {"architecture": "x86_64", "kernel_release": "6.12.1"},
+            "scanner": {"id": "lkfm-test-scanner", "version": "1.0"},
+            "database": {"id": "test-advisories", "version": "2026-12-13", "updated_at": "2026-12-13T11:00:00Z"},
+            "scan_status": "complete", "findings": []
+        }
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(assessment)
+
+    def test_mitigated_vulnerability_requires_evidence_uri(self):
+        schema = load_json(SCHEMA_DIR / "kernel-vulnerability-assessment.schema.json")
+        assessment = {
+            "schema_version": 1, "assessment_id": "scan-002",
+            "assessed_at": "2026-12-13T12:00:00Z",
+            "artifact_digest": "sha256:" + "a" * 64,
+            "source": {"repository": "https://example.invalid/linux.git", "revision": "b" * 40},
+            "target": {"architecture": "x86_64", "kernel_release": "6.12.1"},
+            "scanner": {"id": "lkfm-test-scanner", "version": "1.0"},
+            "database": {"id": "test-advisories", "version": "2026-12-13", "updated_at": "2026-12-13T11:00:00Z"},
+            "scan_status": "complete",
+            "findings": [{"id": "CVE-2099-0001", "severity": "high", "status": "mitigated", "component": "kernel"}]
+        }
+        self.assertTrue(list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(assessment)))
+
 if __name__ == "__main__":
     unittest.main()
