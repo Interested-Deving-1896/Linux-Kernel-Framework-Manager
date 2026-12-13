@@ -48,3 +48,10 @@ The helper does not change qualification or lifecycle state. The artifact schema
 requires a verified trust-decision binding before an artifact can claim the
 qualified or staged/installed/active states. Cross-field equality is enforced by
 the helper and must also be enforced by any independent artifact consumer.
+
+
+The binding helper is intentionally not a qualification engine. A caller must
+run all independent build, target, test, vulnerability, and security checks
+before setting qualification status. The schema is a structural contract;
+consumers must compare the nested trust decision digest and signer/evidence
+fields to the enclosing artifact rather than trusting duplicated strings.
