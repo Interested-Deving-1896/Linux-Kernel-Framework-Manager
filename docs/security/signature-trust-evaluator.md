@@ -91,3 +91,9 @@ or transport. Revocation remains a separate injected provider and must return
 The optional dependency is declared in `requirements-security.txt`; development
 tests include it. Production deployments must pin and review dependencies and
 independently secure evidence/key resolvers.
+
+
+Use `compute_artifact_digest(artifact_bytes)` to calculate the digest from the
+actual byte sequence before evaluating signature evidence. Do not accept an
+artifact digest copied from an untrusted manifest as a substitute for hashing
+the artifact bytes being considered.
