@@ -1,0 +1,117 @@
+"""Offline policy evaluator for injected artifact-signature verification evidence.
+
+This module never fetches evidence, loads keys, performs cryptography, or mutates
+artifact lifecycle state. Cryptographic verification and revocation lookup are
+injected by the caller; absent, malformed, or failed evidence cannot be trusted.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any, Callable, Mapping
+from urllib.parse import urlparse
+
+SignatureVerifier = Callable[[str, str, str, str, str], Mapping[str, Any]]
+RevocationChecker = Callable[[str], str]
+
+
+def _is_sha256(value: str) -> bool:
+    return isinstance(value, str) and len(value) == 71 and value.startswith("sha256:") and all(
+        char in "0123456789abcdef" for char in value[7:]
+    )
+
+
+def _is_uri(value: str) -> bool:
+    parsed = urlparse(value)
+    return bool(parsed.scheme and (parsed.netloc or parsed.scheme == "file"))
+
+
+def evaluate_signature_trust(
+    *,
+    artifact_digest: str,
+    signature_evidence_uri: str,
+    signer_identity: str,
+    key_fingerprint: str,
+    algorithm: str,
+    policy: Mapping[str, Any],
+    verifier: SignatureVerifier,
+    revocation_checker: RevocationChecker,
+    verifier_id: str = "lkfm-trust-evaluator",
+    evaluated_at: str | None = None,
+) -> dict[str, Any]:
+    """Return a schema-shaped decision; never equate missing evidence with trust.
+
+    The verifier must return signature_valid and signed_artifact_digest. The
+    latter is compared byte-for-byte with the requested artifact digest here.
+    """
+    if not _is_sha256(artifact_digest) or not _is_sha256(key_fingerprint):
+        raise ValueError("artifact digest and key fingerprint must be lowercase sha256 digests")
+    if not all(isinstance(v, str) and v.strip() for v in (
+        signature_evidence_uri, signer_identity, algorithm, verifier_id
+    )) or not _is_uri(signature_evidence_uri):
+        raise ValueError("evidence URI, signer identity, algorithm and verifier ID are required")
+    if not isinstance(policy, Mapping) or not all(
+        isinstance(policy.get(k), str) and policy[k].strip()
+        for k in ("policy_id", "policy_version")
+    ):
+        raise ValueError("policy_id and policy_version are required")
+
+    allowed_algorithms = policy.get("allowed_algorithms", [])
+    allowed_signers = policy.get("allowed_signers", {})
+    fingerprints = allowed_signers.get(signer_identity, []) if isinstance(allowed_signers, Mapping) else []
+    base = {
+        "schema_version": 1,
+        "policy": {"policy_id": policy["policy_id"], "policy_version": policy["policy_version"]},
+        "evaluation": {
+            "evaluated_at": evaluated_at or datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+            "verifier": verifier_id,
+        },
+        "artifact_digest": artifact_digest,
+        "signature_evidence_uri": signature_evidence_uri,
+        "signer": {"identity": signer_identity, "key_fingerprint": key_fingerprint},
+        "verification": {
+            "signature_valid": False,
+            "artifact_digest_match": False,
+            "identity_trusted": False,
+            "revocation_status": "unknown",
+            "algorithm": algorithm,
+        },
+    }
+
+    def result(decision: str, reason: str) -> dict[str, Any]:
+        return {**base, "decision": decision, "reason": reason}
+
+    if not isinstance(allowed_algorithms, (list, tuple)) or algorithm not in allowed_algorithms:
+        return result("rejected", "Signature algorithm is not allowed by the selected policy.")
+    if not isinstance(fingerprints, (list, tuple)) or key_fingerprint not in fingerprints:
+        return result("rejected", "Signer identity and key fingerprint are not trusted by the selected policy.")
+    base["verification"]["identity_trusted"] = True
+
+    try:
+        evidence = verifier(signature_evidence_uri, artifact_digest, signer_identity, key_fingerprint, algorithm)
+        if not isinstance(evidence, Mapping):
+            return result("indeterminate", "Signature verifier returned no structured evidence.")
+        valid = evidence.get("signature_valid")
+        signed_digest = evidence.get("signed_artifact_digest")
+        if not isinstance(valid, bool) or not isinstance(signed_digest, str):
+            return result("indeterminate", "Signature verifier evidence is incomplete.")
+        base["verification"]["signature_valid"] = valid
+        base["verification"]["artifact_digest_match"] = signed_digest == artifact_digest
+        if not valid:
+            return result("rejected", "Cryptographic signature verification failed.")
+        if signed_digest != artifact_digest:
+            return result("rejected", "Signature evidence is bound to a different artifact digest.")
+    except Exception:
+        return result("indeterminate", "Signature verification failed or could not be completed.")
+
+    try:
+        revocation = revocation_checker(key_fingerprint)
+    except Exception:
+        revocation = "unknown"
+    if revocation not in ("good", "revoked", "unknown", "not-checked"):
+        revocation = "unknown"
+    base["verification"]["revocation_status"] = revocation
+    if revocation == "revoked":
+        return result("rejected", "Signing key is revoked.")
+    if revocation != "good":
+        return result("indeterminate", "Signing-key revocation status is not confirmed good.")
+    return result("verified", "Signature, exact artifact digest, trusted signer and revocation checks passed.")
