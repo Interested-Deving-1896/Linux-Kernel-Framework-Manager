@@ -34,6 +34,8 @@ LKFM is in its bootstrap and integration phase. Source projects remain independe
 - `schemas/lkfm/provider-inventory-result.schema.json` — fail-closed provider inventory and structured error contract.
 - `schemas/lkfm/signature-trust-decision.schema.json` — auditable, fail-closed signature trust decision contract; evidence only, not a cryptographic verifier or install authorization.
 - `lkfm/trust.py` — offline policy evaluator around injected signature-verification and revocation providers.
+- `lkfm/verifiers/ed25519.py` — Ed25519 detached-envelope verifier with injected evidence and public-key resolvers.
+- `schemas/lkfm/signature-evidence-envelope.schema.json` — versioned Ed25519 signature-envelope contract.
 - `docs/security/signature-trust-evaluator.md` — evaluator policy rules and security boundaries.
 - `lkfm/trust.py` — offline policy evaluator around injected signature-verification and revocation providers.
 - `docs/security/signature-trust-evaluator.md` — evaluator policy rules and security boundaries.
