@@ -33,3 +33,18 @@ trust-root rotation, enforce transparency-log freshness, or authorize staging,
 installation, module loading, boot changes, or activation. Production adapters
 must be independently reviewed, pinned, tested offline and in disposable
 environments. No secrets or private signing keys belong in LKFM policy files.
+
+
+## Binding a trust decision to an artifact
+
+`bind_verified_signature_to_artifact(artifact, decision)` creates a copy of the
+artifact and records the complete trust decision under `signature.trust_decision`.
+It accepts only a `verified` decision whose artifact digest exactly matches the
+artifact digest and whose signer identity, key fingerprint, and evidence URI are
+present. It also sets the artifact signature identity/evidence fields from that
+decision rather than accepting caller-supplied replacements.
+
+The helper does not change qualification or lifecycle state. The artifact schema
+requires a verified trust-decision binding before an artifact can claim the
+qualified or staged/installed/active states. Cross-field equality is enforced by
+the helper and must also be enforced by any independent artifact consumer.
