@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/blob/main/schemas/lkfm/signature-trust-decision.schema.json",
+  "title": "LKFM Artifact Signature Trust Decision",
+  "description": "Auditable result of evaluating an artifact signature against a named trust policy. This record is evidence, not an installation authorization or a cryptographic verifier.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decision",
+    "policy",
+    "evaluation",
+    "artifact_digest",
+    "signature_evidence_uri",
+    "signer",
+    "verification",
+    "reason"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "decision": { "enum": ["verified", "rejected", "indeterminate"] },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy_id", "policy_version"],
+      "properties": {
+        "policy_id": { "type": "string", "minLength": 1 },
+        "policy_version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluated_at", "verifier"],
+      "properties": {
+        "evaluated_at": { "type": "string", "format": "date-time" },
+        "verifier": { "type": "string", "minLength": 1 }
+      }
+    },
+    "artifact_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "signature_evidence_uri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "signer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "key_fingerprint"],
+      "properties": {
+        "identity": { "type": "string", "minLength": 1 },
+        "key_fingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signature_valid",
+        "artifact_digest_match",
+        "identity_trusted",
+        "revocation_status"
+      ],
+      "properties": {
+        "signature_valid": { "type": "boolean" },
+        "artifact_digest_match": { "type": "boolean" },
+        "identity_trusted": { "type": "boolean" },
+        "revocation_status": { "enum": ["good", "revoked", "unknown", "not-checked"] },
+        "algorithm": { "type": "string", "minLength": 1 }
+      }
+    },
+    "reason": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "decision": { "const": "verified" } },
+        "required": ["decision"]
+      },
+      "then": {
+        "properties": {
+          "verification": {
+            "properties": {
+              "signature_valid": { "const": true },
+              "artifact_digest_match": { "const": true },
+              "identity_trusted": { "const": true },
+              "revocation_status": { "const": "good" }
+            }
+          },
+          "reason": { "minLength": 1 }
+        }
+      },
+      "else": {
+        "properties": { "reason": { "minLength": 1 } }
+      }
+    }
+  ]
+}
