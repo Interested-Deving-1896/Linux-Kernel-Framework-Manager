@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "fixture_mode": "offline-contract-only",
+  "live_source_execution": false,
+  "mutations_enabled": false,
+  "providers": [
+    {
+      "provider_id": "lkf",
+      "source_repository": "https://github.com/Interested-Deving-1896/lkf",
+      "source_revision": "32ba13d34590582aaa19fccbfa3679a88e8179d4",
+      "source_ref_kind": "observed-default-branch-snapshot",
+      "canonical_source": true,
+      "qualification_status": "fixture-only",
+      "adapter": "lkfm.adapters.lkf.LKFRemixDryRunAdapter",
+      "fixture_test_module": "tests.test_lkf_adapter",
+      "tested_capabilities": ["remix-dry-run-planning"],
+      "prohibited_capabilities": ["build", "install", "dkms", "package-mutation", "boot-mutation", "firmware-mutation"]
+    },
+    {
+      "provider_id": "ukm",
+      "source_repository": "https://github.com/Interested-Deving-1896/ukm",
+      "source_revision": "43827c0970e1c2fe3fdf3ed1f503324f2c41796e",
+      "source_ref_kind": "observed-default-branch-snapshot",
+      "canonical_source": true,
+      "qualification_status": "fixture-only",
+      "adapter": "lkfm.adapters.ukm.UKMInventoryAdapter",
+      "fixture_test_module": "tests.test_ukm_adapter",
+      "tested_capabilities": ["read-only-inventory"],
+      "prohibited_capabilities": ["install", "remove", "hold", "unhold", "dkms", "package-mutation", "boot-mutation"]
+    },
+    {
+      "provider_id": "lkm",
+      "source_repository": "https://github.com/Interested-Deving-1896/lkm",
+      "source_revision": "c03afdf959161063b06457efb63c034b8c573e94",
+      "source_ref_kind": "recovered-nondefault-branch-candidate",
+      "source_branch": "deps/update-infra-2026-05-18",
+      "canonical_source": false,
+      "qualification_status": "fixture-only",
+      "adapter": "lkfm.adapters.lkm.LKMInventoryAdapter",
+      "fixture_test_module": "tests.test_lkm_adapter",
+      "tested_capabilities": ["read-only-inventory"],
+      "prohibited_capabilities": ["install", "remove", "package-mutation", "boot-mutation", "firmware-mutation"]
+    }
+  ]
+}

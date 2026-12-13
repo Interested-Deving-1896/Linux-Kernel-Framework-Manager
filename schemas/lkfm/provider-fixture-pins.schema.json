@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/blob/main/schemas/lkfm/provider-fixture-pins.schema.json",
+  "title": "LKFM Offline Provider Fixture Pins",
+  "description": "Exact source anchors and tested offline adapter boundaries. Fixture status is not live provider qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "fixture_mode", "live_source_execution", "mutations_enabled", "providers"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "fixture_mode": {"const": "offline-contract-only"},
+    "live_source_execution": {"const": false},
+    "mutations_enabled": {"const": false},
+    "providers": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["provider_id", "source_repository", "source_revision", "source_ref_kind", "canonical_source", "qualification_status", "adapter", "fixture_test_module", "tested_capabilities", "prohibited_capabilities"],
+        "properties": {
+          "provider_id": {"enum": ["lkf", "ukm", "lkm"]},
+          "source_repository": {"type": "string", "format": "uri"},
+          "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+          "source_ref_kind": {"enum": ["observed-default-branch-snapshot", "recovered-nondefault-branch-candidate"]},
+          "source_branch": {"type": "string", "minLength": 1},
+          "canonical_source": {"type": "boolean"},
+          "qualification_status": {"const": "fixture-only"},
+          "adapter": {"type": "string", "minLength": 1},
+          "fixture_test_module": {"type": "string", "minLength": 1},
+          "tested_capabilities": {"type": "array", "minItems": 1, "items": {"enum": ["read-only-inventory", "remix-dry-run-planning"]}},
+          "prohibited_capabilities": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"source_ref_kind": {"const": "recovered-nondefault-branch-candidate"}}, "required": ["source_ref_kind"]},
+            "then": {"properties": {"canonical_source": {"const": false}}, "required": ["source_branch"]}
+          },
+          {
+            "if": {"properties": {"source_ref_kind": {"const": "observed-default-branch-snapshot"}}, "required": ["source_ref_kind"]},
+            "then": {"properties": {"canonical_source": {"const": true}}}
+          }
+        ]
+      }
+    }
+  }
+}
