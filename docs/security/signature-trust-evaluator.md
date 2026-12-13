@@ -55,3 +55,14 @@ run all independent build, target, test, vulnerability, and security checks
 before setting qualification status. The schema is a structural contract;
 consumers must compare the nested trust decision digest and signer/evidence
 fields to the enclosing artifact rather than trusting duplicated strings.
+
+
+## Versioned trust policy contract
+
+`schemas/lkfm/signature-trust-policy.schema.json` defines a versioned policy
+record with explicit, non-empty algorithm and signer-key fingerprint allowlists.
+Only public SHA-256 fingerprints are stored; private keys, access tokens, and
+other credentials must remain in dedicated signing infrastructure. The evaluator
+consumes this policy shape through dependency injection. The schema does not
+provision trust roots, rotate keys, or establish the security of the verifier or
+revocation provider.
