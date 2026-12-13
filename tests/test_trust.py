@@ -4,7 +4,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from lkfm.trust import bind_verified_signature_to_artifact, evaluate_signature_trust
+from lkfm.trust import bind_verified_signature_to_artifact, compute_artifact_digest, evaluate_signature_trust
 
 
 class SignatureTrustEvaluatorTests(unittest.TestCase):
@@ -124,6 +124,19 @@ class SignatureTrustEvaluatorTests(unittest.TestCase):
                 {"artifact_digest": self.digest, "signature": {}}, decision
             )
 
+
+
+    def test_artifact_digest_is_computed_from_exact_bytes(self):
+        import hashlib
+        payload = b"LKFM artifact bytes"
+        self.assertEqual(
+            compute_artifact_digest(payload),
+            "sha256:" + hashlib.sha256(payload).hexdigest()
+        )
+
+    def test_artifact_digest_rejects_non_bytes_input(self):
+        with self.assertRaises(TypeError):
+            compute_artifact_digest("not-bytes")
 
 if __name__ == "__main__":
     unittest.main()
