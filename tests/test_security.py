@@ -1,6 +1,6 @@
 import unittest
 
-from lkfm.security import evaluate_kernel_vulnerability_gate
+from lkfm.security import bind_vulnerability_assessment_to_artifact, evaluate_kernel_vulnerability_gate
 
 
 class KernelVulnerabilityGateTests(unittest.TestCase):
@@ -94,6 +94,45 @@ class KernelVulnerabilityGateTests(unittest.TestCase):
                 policy=self.policy, evaluated_at="not-a-time"
             )
 
+
+
+    def test_allowed_assessment_binds_to_exact_artifact(self):
+        assessment = self.assessment()
+        gate = self.evaluate(assessment)
+        artifact = {"artifact_digest": self.digest, "source": {"revision": self.revision}}
+        bound = bind_vulnerability_assessment_to_artifact(artifact, assessment, gate)
+        self.assertEqual(bound["vulnerability_assessment"]["decision"], "allowed")
+        self.assertEqual(bound["vulnerability_assessment"]["assessment"], assessment)
+        self.assertNotIn("vulnerability_assessment", artifact)
+
+    def test_assessment_binding_rejects_tampered_evidence(self):
+        assessment = self.assessment()
+        gate = self.evaluate(assessment)
+        changed = self.assessment(findings=[{"id": "CVE-2099-9", "severity": "high", "status": "open", "component": "kernel"}])
+        with self.assertRaises(ValueError):
+            bind_vulnerability_assessment_to_artifact(
+                {"artifact_digest": self.digest, "source": {"revision": self.revision}}, changed, gate
+            )
+
+    def test_assessment_binding_rejects_digest_or_source_mismatch(self):
+        assessment = self.assessment()
+        gate = self.evaluate(assessment)
+        with self.assertRaises(ValueError):
+            bind_vulnerability_assessment_to_artifact(
+                {"artifact_digest": "sha256:" + "c" * 64, "source": {"revision": self.revision}}, assessment, gate
+            )
+        with self.assertRaises(ValueError):
+            bind_vulnerability_assessment_to_artifact(
+                {"artifact_digest": self.digest, "source": {"revision": "c" * 40}}, assessment, gate
+            )
+
+    def test_assessment_binding_rejects_non_allowed_gate(self):
+        assessment = self.assessment(findings=[{"id": "CVE-2099-9", "severity": "critical", "status": "open", "component": "kernel"}])
+        gate = self.evaluate(assessment)
+        with self.assertRaises(ValueError):
+            bind_vulnerability_assessment_to_artifact(
+                {"artifact_digest": self.digest, "source": {"revision": self.revision}}, assessment, gate
+            )
 
 if __name__ == "__main__":
     unittest.main()
