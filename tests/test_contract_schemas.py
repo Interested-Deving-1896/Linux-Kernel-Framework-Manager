@@ -74,6 +74,28 @@ class ContractSchemaTests(unittest.TestCase):
         errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(artifact))
         self.assertTrue(errors, "staging without qualification and security approval must fail")
 
+
+    def test_qualified_artifact_requires_verified_signature_and_security_review(self):
+        schema = load_json(SCHEMA_DIR / "kernel-artifact.schema.json")
+        artifact = {
+            "schema_version": 1,
+            "artifact_id": "untrusted-artifact",
+            "source": {"repository": "https://example.invalid/kernel.git", "revision": "a" * 40},
+            "build": {
+                "provider": "lkf", "toolchain": "gcc", "config_digest": "sha256:" + "b" * 64,
+                "result": "passed"
+            },
+            "target": {"architecture": "x86_64", "kernel_release": "test"},
+            "artifact_digest": "sha256:" + "c" * 64,
+            "signature": {"status": "unsigned"},
+            "qualification": {
+                "status": "qualified", "checks": ["build-tests"], "security_review": "pending"
+            },
+            "lifecycle": "qualified"
+        }
+        errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(artifact))
+        self.assertTrue(errors, "qualification must require a passed security review and verified signature evidence")
+
     def test_invalid_digest_is_rejected(self):
         schema = load_json(SCHEMA_DIR / "kernel-artifact.schema.json")
         artifact = {
