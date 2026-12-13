@@ -115,3 +115,67 @@ def evaluate_signature_trust(
     if revocation != "good":
         return result("indeterminate", "Signing-key revocation status is not confirmed good.")
     return result("verified", "Signature, exact artifact digest, trusted signer and revocation checks passed.")
+
+
+def bind_verified_signature_to_artifact(
+    artifact: Mapping[str, Any], decision: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Return a copied artifact with a verified trust record bound to its signature.
+
+    This is a data-binding helper only. It does not change qualification or
+    lifecycle state and cannot authorize staging, installation, or activation.
+    """
+    if not isinstance(artifact, Mapping) or not isinstance(decision, Mapping):
+        raise ValueError("artifact and trust decision must be mappings")
+    if decision.get("schema_version") != 1 or decision.get("decision") != "verified":
+        raise ValueError("only a version-1 verified trust decision can be bound to an artifact")
+    policy = decision.get("policy")
+    evaluation = decision.get("evaluation")
+    verification = decision.get("verification")
+    if not isinstance(policy, Mapping) or not all(
+        isinstance(policy.get(key), str) and policy[key].strip()
+        for key in ("policy_id", "policy_version")
+    ):
+        raise ValueError("verified trust decision must include a versioned policy identity")
+    if not isinstance(evaluation, Mapping) or not all(
+        isinstance(evaluation.get(key), str) and evaluation[key].strip()
+        for key in ("evaluated_at", "verifier")
+    ):
+        raise ValueError("verified trust decision must include evaluation provenance")
+    if not isinstance(verification, Mapping) or not (
+        verification.get("signature_valid") is True
+        and verification.get("artifact_digest_match") is True
+        and verification.get("identity_trusted") is True
+        and verification.get("revocation_status") == "good"
+        and isinstance(verification.get("algorithm"), str)
+        and verification.get("algorithm").strip()
+    ):
+        raise ValueError("verified trust decision is missing required positive verification evidence")
+    if not isinstance(decision.get("reason"), str) or not decision["reason"].strip():
+        raise ValueError("verified trust decision must include an explanatory reason")
+    artifact_digest = artifact.get("artifact_digest")
+    if decision.get("artifact_digest") != artifact_digest or not _is_sha256(artifact_digest):
+        raise ValueError("trust decision digest does not match the exact artifact digest")
+    signer = decision.get("signer")
+    signature = artifact.get("signature")
+    if not isinstance(signer, Mapping) or not isinstance(signature, Mapping):
+        raise ValueError("artifact signature and trust decision signer are required")
+    identity = signer.get("identity")
+    evidence_uri = decision.get("signature_evidence_uri")
+    fingerprint = signer.get("key_fingerprint")
+    if not isinstance(identity, str) or not identity.strip():
+        raise ValueError("trust decision signer identity is required")
+    if not isinstance(evidence_uri, str) or not _is_uri(evidence_uri):
+        raise ValueError("trust decision signature evidence URI is required")
+    if not _is_sha256(fingerprint):
+        raise ValueError("trust decision signer key fingerprint is invalid")
+    bound_signature = dict(signature)
+    bound_signature.update({
+        "status": "verified",
+        "identity": identity,
+        "evidence_uri": evidence_uri,
+        "trust_decision": dict(decision),
+    })
+    bound_artifact = dict(artifact)
+    bound_artifact["signature"] = bound_signature
+    return bound_artifact

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from lkfm.trust import evaluate_signature_trust
+from lkfm.trust import bind_verified_signature_to_artifact, evaluate_signature_trust
 
 
 class SignatureTrustEvaluatorTests(unittest.TestCase):
@@ -74,6 +74,55 @@ class SignatureTrustEvaluatorTests(unittest.TestCase):
 
     def test_disallowed_algorithm_is_rejected(self):
         self.assertEqual(self.evaluate(algorithm="unknown")["decision"], "rejected")
+
+    def test_verified_decision_binds_to_matching_artifact_without_mutation(self):
+        decision = self.evaluate()
+        artifact = {"artifact_digest": self.digest, "signature": {"status": "unverified"}}
+        bound = bind_verified_signature_to_artifact(artifact, decision)
+        self.assertEqual(bound["signature"]["status"], "verified")
+        self.assertEqual(bound["signature"]["identity"], "release-ci")
+        self.assertEqual(bound["signature"]["evidence_uri"], decision["signature_evidence_uri"])
+        self.assertEqual(bound["signature"]["trust_decision"], decision)
+        self.assertEqual(artifact["signature"]["status"], "unverified")
+
+    def test_non_verified_decision_cannot_be_bound(self):
+        decision = self.evaluate(revocation=lambda _fingerprint: "unknown")
+        with self.assertRaises(ValueError):
+            bind_verified_signature_to_artifact(
+                {"artifact_digest": self.digest, "signature": {}}, decision
+            )
+
+    def test_trust_decision_for_different_artifact_digest_cannot_be_bound(self):
+        decision = self.evaluate()
+        with self.assertRaises(ValueError):
+            bind_verified_signature_to_artifact(
+                {"artifact_digest": "sha256:" + "c" * 64, "signature": {}}, decision
+            )
+
+    def test_artifact_binding_requires_signature_and_signer(self):
+        decision = self.evaluate()
+        with self.assertRaises(ValueError):
+            bind_verified_signature_to_artifact({"artifact_digest": self.digest}, decision)
+
+    def test_incomplete_forged_verified_decision_cannot_be_bound(self):
+        forged = {
+            "schema_version": 1, "decision": "verified",
+            "artifact_digest": self.digest,
+            "signature_evidence_uri": "https://evidence.example/signature.json",
+            "signer": {"identity": "release-ci", "key_fingerprint": self.fingerprint}
+        }
+        with self.assertRaises(ValueError):
+            bind_verified_signature_to_artifact(
+                {"artifact_digest": self.digest, "signature": {}}, forged
+            )
+
+    def test_verified_decision_with_failed_verification_flags_cannot_be_bound(self):
+        decision = self.evaluate()
+        decision["verification"]["identity_trusted"] = False
+        with self.assertRaises(ValueError):
+            bind_verified_signature_to_artifact(
+                {"artifact_digest": self.digest, "signature": {}}, decision
+            )
 
 
 if __name__ == "__main__":
