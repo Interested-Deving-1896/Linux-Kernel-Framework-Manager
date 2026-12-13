@@ -199,6 +199,29 @@ class ContractSchemaTests(unittest.TestCase):
         self.assertTrue(errors, "partial inventory must include a structured provider error")
 
 
+    def test_signature_trust_policy_is_valid(self):
+        schema = load_json(SCHEMA_DIR / "signature-trust-policy.schema.json")
+        policy = {
+            "schema_version": 1,
+            "policy_id": "lkfm-release",
+            "policy_version": "1",
+            "allowed_algorithms": ["ed25519"],
+            "allowed_signers": {"release-ci": ["sha256:" + "a" * 64]}
+        }
+        Draft202012Validator(schema).validate(policy)
+
+    def test_signature_trust_policy_requires_explicit_algorithm_and_fingerprint_allowlists(self):
+        schema = load_json(SCHEMA_DIR / "signature-trust-policy.schema.json")
+        policy = {
+            "schema_version": 1,
+            "policy_id": "lkfm-release",
+            "policy_version": "1",
+            "allowed_algorithms": [],
+            "allowed_signers": {"release-ci": ["not-a-fingerprint"]}
+        }
+        errors = list(Draft202012Validator(schema).iter_errors(policy))
+        self.assertTrue(errors, "empty algorithm allowlists and malformed fingerprints must fail")
+
     def test_signature_trust_decision_verified_requires_all_trust_checks(self):
         schema = load_json(SCHEMA_DIR / "signature-trust-decision.schema.json")
         decision = {
