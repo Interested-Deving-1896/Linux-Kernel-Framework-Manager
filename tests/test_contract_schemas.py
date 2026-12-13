@@ -41,7 +41,7 @@ class ContractSchemaTests(unittest.TestCase):
             },
             "target": {"architecture": "x86_64", "kernel_release": "6.12.1"},
             "artifact_digest": "sha256:" + "c" * 64,
-            "signature": {"status": "verified", "identity": "ci-signing-identity"},
+            "signature": {"status": "verified", "identity": "ci-signing-identity", "evidence_uri": "https://example.invalid/attestations/linux-6.12.1"},
             "qualification": {
                 "status": "qualified",
                 "checks": ["build-tests", "package-integrity", "target-profile"],
