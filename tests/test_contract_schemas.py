@@ -183,5 +183,62 @@ class ContractSchemaTests(unittest.TestCase):
         self.assertTrue(errors, "partial inventory must include a structured provider error")
 
 
+    def test_signature_trust_decision_verified_requires_all_trust_checks(self):
+        schema = load_json(SCHEMA_DIR / "signature-trust-decision.schema.json")
+        decision = {
+            "schema_version": 1,
+            "decision": "verified",
+            "policy": {"policy_id": "lkfm-ci-release", "policy_version": "1"},
+            "evaluation": {"evaluated_at": "2026-12-13T00:00:00Z", "verifier": "lkfm-trust-evaluator"},
+            "artifact_digest": "sha256:" + "a" * 64,
+            "signature_evidence_uri": "https://example.invalid/evidence/signature",
+            "signer": {"identity": "ci-release-signer", "key_fingerprint": "sha256:" + "b" * 64},
+            "verification": {
+                "signature_valid": True, "artifact_digest_match": True,
+                "identity_trusted": True, "revocation_status": "good",
+                "algorithm": "policy-approved-signature"
+            },
+            "reason": "Signature, digest, trusted identity and revocation checks passed."
+        }
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(decision)
+
+    def test_signature_trust_decision_fails_closed_for_untrusted_identity(self):
+        schema = load_json(SCHEMA_DIR / "signature-trust-decision.schema.json")
+        decision = {
+            "schema_version": 1,
+            "decision": "verified",
+            "policy": {"policy_id": "lkfm-ci-release", "policy_version": "1"},
+            "evaluation": {"evaluated_at": "2026-12-13T00:00:00Z", "verifier": "lkfm-trust-evaluator"},
+            "artifact_digest": "sha256:" + "a" * 64,
+            "signature_evidence_uri": "https://example.invalid/evidence/signature",
+            "signer": {"identity": "unknown-signer", "key_fingerprint": "sha256:" + "b" * 64},
+            "verification": {
+                "signature_valid": True, "artifact_digest_match": True,
+                "identity_trusted": False, "revocation_status": "good"
+            },
+            "reason": "Signer is not trusted by the selected policy."
+        }
+        errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(decision))
+        self.assertTrue(errors, "an untrusted signer must never receive a verified decision")
+
+    def test_signature_trust_decision_requires_reason_when_indeterminate(self):
+        schema = load_json(SCHEMA_DIR / "signature-trust-decision.schema.json")
+        decision = {
+            "schema_version": 1,
+            "decision": "indeterminate",
+            "policy": {"policy_id": "lkfm-ci-release", "policy_version": "1"},
+            "evaluation": {"evaluated_at": "2026-12-13T00:00:00Z", "verifier": "lkfm-trust-evaluator"},
+            "artifact_digest": "sha256:" + "a" * 64,
+            "signature_evidence_uri": "https://example.invalid/evidence/signature",
+            "signer": {"identity": "ci-release-signer", "key_fingerprint": "sha256:" + "b" * 64},
+            "verification": {
+                "signature_valid": True, "artifact_digest_match": True,
+                "identity_trusted": True, "revocation_status": "unknown"
+            },
+            "reason": ""
+        }
+        errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(decision))
+        self.assertTrue(errors, "indeterminate trust decisions must include an explanation")
+
 if __name__ == "__main__":
     unittest.main()
