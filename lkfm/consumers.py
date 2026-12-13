@@ -42,6 +42,12 @@ def _handoff(
         raise ValueError("qualification decision digest or source revision does not match artifact")
     if not isinstance(artifact_id, str) or not artifact_id.strip():
         raise ValueError("artifact identity is required")
+    if not isinstance(digest, str) or len(digest) != 71 or not digest.startswith("sha256:") or any(ch not in "0123456789abcdef" for ch in digest[7:]):
+        raise ValueError("artifact digest must be a lowercase SHA-256 digest")
+    if not isinstance(revision, str) or len(revision) not in (40, 64) or any(ch not in "0123456789abcdef" for ch in revision):
+        raise ValueError("artifact source revision must be a full Git object identifier")
+    if not isinstance(source, Mapping) or not isinstance(source.get("repository"), str) or not source["repository"].startswith(("https://", "http://", "ssh://", "git://")):
+        raise ValueError("artifact source repository URI is required")
     if not isinstance(target, Mapping):
         raise ValueError("artifact target metadata is required")
     for field in required_target_fields:
