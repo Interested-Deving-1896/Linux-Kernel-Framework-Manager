@@ -37,7 +37,7 @@ LKFM is in its bootstrap and integration phase. Source projects remain independe
 - `lkfm/verifiers/ed25519.py` — Ed25519 detached-envelope verifier with injected evidence and public-key resolvers.
 - `schemas/lkfm/signature-evidence-envelope.schema.json` — versioned Ed25519 signature-envelope contract.
 - `schemas/lkfm/trust-root-record.schema.json` and `lkfm/trust_roots.py` — public trust-root lifecycle and fail-closed revocation-freshness adapter.
-- `docs/security/signature-trust-evaluator.md` — evaluator policy rules and security boundaries.
+- `docs/security/signature-trust-evaluator.md` — evaluator policy rules and security boundaries.\n- `lkfm/qualification.py` and `schemas/lkfm/artifact-qualification-decision.schema.json` — central fail-closed evidence aggregation; a qualified decision never grants lifecycle authorization.\n- `docs/security/artifact-qualification.md` — qualification policy inputs, decision semantics and safety boundaries.
 - `lkfm/trust.py` — offline policy evaluator around injected signature-verification and revocation providers.
 - `docs/security/signature-trust-evaluator.md` — evaluator policy rules and security boundaries.
 - `lkfm/adapters/lkf.py` — allowlisted `lkf.sh remix --dry-run` planner; no build or install execution.
@@ -72,6 +72,6 @@ LKFM development and CI must not implicitly install or load host kernels/modules
 - [ ] LKF/UKM/LKM file-level license and dependency audit completed.
 - [ ] LKF/UKM/LKM history-preserving source migration completed.
 - [ ] API/provider/backend parity tests completed.
-- [ ] LKFM runtime, CLI, and component registry implemented.
+- [x] Initial central artifact qualification evidence aggregator and decision contract implemented (offline policy evaluation only).\n- [ ] LKFM runtime, CLI, and component registry implemented.
 - [ ] BDFS and KPort adapters implemented and qualified.
 - [ ] Optional kernel/profile integrations qualified per target.
