@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/blob/main/schemas/lkfm/artifact-qualification-decision.schema.json",
+  "title": "LKFM Artifact Qualification Decision",
+  "description": "Evidence aggregation result only; never grants lifecycle authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "decision", "policy", "artifact", "evaluated_at", "reasons", "lifecycle_authorized"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "decision": {"enum": ["qualified", "blocked", "indeterminate"]},
+    "policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policy_id", "policy_version"],
+      "properties": {
+        "policy_id": {"type": "string", "minLength": 1},
+        "policy_version": {"type": "string", "minLength": 1}
+      }
+    },
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_id", "artifact_digest", "source_revision"],
+      "properties": {
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "source_revision": {"type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"}
+      }
+    },
+    "evaluated_at": {"type": "string", "format": "date-time"},
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["code", "detail", "decision"],
+        "properties": {
+          "code": {"type": "string", "minLength": 1},
+          "detail": {"type": "string", "minLength": 1},
+          "decision": {"enum": ["blocked", "indeterminate"]}
+        }
+      }
+    },
+    "lifecycle_authorized": {"const": false}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"decision": {"const": "qualified"}}, "required": ["decision"]},
+      "then": {"properties": {"reasons": {"maxItems": 0}}}
+    },
+    {
+      "if": {"properties": {"decision": {"const": "blocked"}}, "required": ["decision"]},
+      "then": {"properties": {"reasons": {"minItems": 1, "contains": {"properties": {"decision": {"const": "blocked"}}, "required": ["decision"]}}}}
+    },
+    {
+      "if": {"properties": {"decision": {"const": "indeterminate"}}, "required": ["decision"]},
+      "then": {"properties": {"reasons": {"minItems": 1, "not": {"contains": {"properties": {"decision": {"const": "blocked"}}, "required": ["decision"]}}}}}
+    }
+  ]
+}
