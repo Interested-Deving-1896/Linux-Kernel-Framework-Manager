@@ -2,6 +2,8 @@
 
 Only invokes the audited LKF command path ``lkf.sh remix --dry-run``. It never
 calls build, install, DKMS, package-manager, boot, or firmware operations.
+The subprocess receives a minimal environment so caller secrets, BASH_ENV,
+loader injection variables, and user Python paths are not inherited.
 """
 from __future__ import annotations
 
@@ -18,14 +20,20 @@ class LKFRemixDryRunAdapter:
     The adapter requires the canonical lkf.sh entrypoint under that tree.
     """
 
+    _SAFE_PATH = "/usr/bin:/bin"
+
     def __init__(self, lkf_root: str | Path, *, timeout: int = 30) -> None:
         self.root = Path(lkf_root).resolve()
         self.executable = (self.root / "lkf.sh").resolve()
         self.timeout = timeout
-        if not self.executable.is_file():
-            raise FileNotFoundError(f"LKF entrypoint not found: {self.executable}")
+        if not self.executable.is_file() or not self.executable.is_relative_to(self.root):
+            raise FileNotFoundError(f"LKF entrypoint must be a file inside the source tree: {self.executable}")
         if timeout < 1:
             raise ValueError("timeout must be positive")
+        bash_candidates = (Path("/usr/bin/bash"), Path("/bin/bash"))
+        self.bash = next((candidate for candidate in bash_candidates if candidate.is_file()), None)
+        if self.bash is None:
+            raise FileNotFoundError("Bash was not found in /usr/bin/bash or /bin/bash")
 
     def plan(self, descriptor: str | Path, *, cwd: str | Path | None = None) -> dict[str, Any]:
         descriptor_path = Path(descriptor).resolve()
@@ -35,9 +43,18 @@ class LKFRemixDryRunAdapter:
         if not workdir.is_dir():
             raise NotADirectoryError(str(workdir))
 
-        command = ["bash", str(self.executable), "remix", "--dry-run", "--file", str(descriptor_path)]
-        env = os.environ.copy()
-        env["LKF_ROOT"] = str(self.root)
+        command = [str(self.bash), str(self.executable), "remix", "--dry-run", "--file", str(descriptor_path)]
+        # Do not forward caller credentials, BASH_ENV, LD_PRELOAD, PYTHONPATH,
+        # proxy settings, or other ambient variables into a source-controlled script.
+        env = {
+            "PATH": self._SAFE_PATH,
+            "LC_ALL": "C",
+            "LANG": "C",
+            "LKF_ROOT": str(self.root),
+            "LKF_COLOR": "0",
+            "PYTHONNOUSERSITE": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
         completed = subprocess.run(
             command, cwd=workdir, env=env, text=True, capture_output=True,
             timeout=self.timeout, check=False
