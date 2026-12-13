@@ -30,7 +30,7 @@ LKFM is in its bootstrap and integration phase. Source projects remain independe
 - `docs/migration/source-inventory.md` — source audit, migration sequence, and unresolved provenance/licensing findings.
 - `manifests/components.json` — canonical component registry and source revision anchors.
 - `schemas/lkfm/component-registry.schema.json` — registry contract.
-- `schemas/lkfm/kernel-artifact.schema.json` — artifact provenance and qualification contract.
+- `schemas/lkfm/kernel-artifact.schema.json` — artifact provenance and qualification contract; qualified artifacts require passed security review, successful build evidence, and verified signature identity/evidence.
 - `schemas/lkfm/provider-inventory-result.schema.json` — fail-closed provider inventory and structured error contract.
 - `lkfm/adapters/lkf.py` — allowlisted `lkf.sh remix --dry-run` planner; no build or install execution.
 - `lkfm/adapters/ukm.py` and `lkfm/adapters/lkm.py` — injected, read-only inventory adapters preserving peer provenance.
