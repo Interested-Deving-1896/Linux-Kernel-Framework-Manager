@@ -47,6 +47,12 @@ class Ed25519EnvelopeVerifier:
         envelope = self._evidence_loader(evidence_uri)
         if not isinstance(envelope, Mapping):
             raise ValueError("signature evidence loader must return a mapping")
+        expected_fields = {
+            "schema_version", "algorithm", "artifact_digest", "signer_identity",
+            "key_fingerprint", "signature",
+        }
+        if set(envelope) != expected_fields:
+            raise ValueError("signature evidence envelope has missing or unexpected fields")
         signed_digest = envelope.get("artifact_digest")
         if not isinstance(signed_digest, str):
             signed_digest = ""
