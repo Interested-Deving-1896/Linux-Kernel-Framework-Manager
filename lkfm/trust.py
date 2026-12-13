@@ -7,11 +7,20 @@ injected by the caller; absent, malformed, or failed evidence cannot be trusted.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import hashlib
 from typing import Any, Callable, Mapping
 from urllib.parse import urlparse
 
 SignatureVerifier = Callable[[str, str, str, str, str], Mapping[str, Any]]
 RevocationChecker = Callable[[str], str]
+
+
+
+def compute_artifact_digest(artifact_bytes: bytes) -> str:
+    """Compute the SHA-256 digest of the exact artifact byte sequence."""
+    if not isinstance(artifact_bytes, bytes):
+        raise TypeError("artifact_bytes must be bytes")
+    return "sha256:" + hashlib.sha256(artifact_bytes).hexdigest()
 
 
 def _is_sha256(value: str) -> bool:
