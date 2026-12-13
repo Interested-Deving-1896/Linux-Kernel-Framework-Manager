@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/blob/main/schemas/lkfm/consumer-artifact-handoff.schema.json",
+  "title": "LKFM Qualified Artifact Consumer Handoff",
+  "description": "Metadata-only handoff. It never transfers, stages, installs, or activates an artifact.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "handoff_id", "consumer", "artifact", "qualification", "created_at", "transfer_performed", "lifecycle_authorized"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "handoff_id": {"type": "string", "minLength": 1},
+    "consumer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "policy_id", "policy_version"],
+      "properties": {
+        "id": {"enum": ["bdfs", "kport"]},
+        "policy_id": {"type": "string", "minLength": 1},
+        "policy_version": {"type": "string", "minLength": 1}
+      }
+    },
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_id", "artifact_digest", "source_repository", "source_revision", "target"],
+      "properties": {
+        "artifact_id": {"type": "string", "minLength": 1},
+        "artifact_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "source_repository": {"type": "string", "format": "uri"},
+        "source_revision": {"type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"},
+        "target": {
+          "type": "object", "additionalProperties": false,
+          "required": ["architecture", "kernel_release"],
+          "properties": {
+            "architecture": {"type": "string", "minLength": 1},
+            "kernel_release": {"type": "string", "minLength": 1},
+            "profile_id": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "qualification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decision", "policy_id", "policy_version", "evaluated_at"],
+      "properties": {
+        "decision": {"const": "qualified"},
+        "policy_id": {"type": "string", "minLength": 1},
+        "policy_version": {"type": "string", "minLength": 1},
+        "evaluated_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "transfer_performed": {"const": false},
+    "lifecycle_authorized": {"const": false}
+  }
+}
