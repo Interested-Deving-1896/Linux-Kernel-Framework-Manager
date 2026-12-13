@@ -115,3 +115,43 @@ def evaluate_signature_trust(
     if revocation != "good":
         return result("indeterminate", "Signing-key revocation status is not confirmed good.")
     return result("verified", "Signature, exact artifact digest, trusted signer and revocation checks passed.")
+
+
+def bind_verified_signature_to_artifact(
+    artifact: Mapping[str, Any], decision: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Return a copied artifact with a verified trust record bound to its signature.
+
+    This is a data-binding helper only. It does not change qualification or
+    lifecycle state and cannot authorize staging, installation, or activation.
+    """
+    if not isinstance(artifact, Mapping) or not isinstance(decision, Mapping):
+        raise ValueError("artifact and trust decision must be mappings")
+    if decision.get("decision") != "verified":
+        raise ValueError("only a verified trust decision can be bound to an artifact")
+    artifact_digest = artifact.get("artifact_digest")
+    if decision.get("artifact_digest") != artifact_digest or not _is_sha256(artifact_digest):
+        raise ValueError("trust decision digest does not match the exact artifact digest")
+    signer = decision.get("signer")
+    signature = artifact.get("signature")
+    if not isinstance(signer, Mapping) or not isinstance(signature, Mapping):
+        raise ValueError("artifact signature and trust decision signer are required")
+    identity = signer.get("identity")
+    evidence_uri = decision.get("signature_evidence_uri")
+    fingerprint = signer.get("key_fingerprint")
+    if not isinstance(identity, str) or not identity.strip():
+        raise ValueError("trust decision signer identity is required")
+    if not isinstance(evidence_uri, str) or not _is_uri(evidence_uri):
+        raise ValueError("trust decision signature evidence URI is required")
+    if not _is_sha256(fingerprint):
+        raise ValueError("trust decision signer key fingerprint is invalid")
+    bound_signature = dict(signature)
+    bound_signature.update({
+        "status": "verified",
+        "identity": identity,
+        "evidence_uri": evidence_uri,
+        "trust_decision": dict(decision),
+    })
+    bound_artifact = dict(artifact)
+    bound_artifact["signature"] = bound_signature
+    return bound_artifact
