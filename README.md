@@ -36,6 +36,7 @@ LKFM is in its bootstrap and integration phase. Source projects remain independe
 - `lkfm/trust.py` — offline policy evaluator around injected signature-verification and revocation providers.
 - `lkfm/verifiers/ed25519.py` — Ed25519 detached-envelope verifier with injected evidence and public-key resolvers.
 - `schemas/lkfm/signature-evidence-envelope.schema.json` — versioned Ed25519 signature-envelope contract.
+- `schemas/lkfm/trust-root-record.schema.json` and `lkfm/trust_roots.py` — public trust-root lifecycle and fail-closed revocation-freshness adapter.
 - `docs/security/signature-trust-evaluator.md` — evaluator policy rules and security boundaries.
 - `lkfm/trust.py` — offline policy evaluator around injected signature-verification and revocation providers.
 - `docs/security/signature-trust-evaluator.md` — evaluator policy rules and security boundaries.
