@@ -95,3 +95,22 @@ unapproved scanners, stale feeds, incomplete scans, or identity mismatches.
 Evidence-backed mitigated/not-affected dispositions remain subject to independent
 review. The gate and artifact binding do not themselves prove scanner/feed
 authenticity or authorize installation.
+
+
+## Central artifact qualification decision
+
+The central `lkfm.qualification` evaluator aggregates exact source/artifact
+identity, build provider and toolchain allowlists, target architecture/profile,
+required qualification checks, passed security review, verified signature
+trust binding, and the vulnerability assessment gate into a single
+`qualified`, `blocked`, or `indeterminate` evidence decision. It rechecks the
+assessment content fingerprint and artifact/source binding before evaluating
+scanner allowlists, finding dispositions, and advisory/assessment freshness.
+
+Missing or incomplete evidence remains indeterminate; explicit policy
+violations, failed build/security review, invalid trust assertions, identity
+mismatches, and unresolved vulnerabilities block qualification. The evaluator
+does not mutate the artifact or lifecycle fields and always returns
+`lifecycle_authorized: false`. It is not a replacement for cryptographic
+signature verification, authenticated scanner/advisory feeds, hardware
+qualification, or a separately authorized lifecycle controller.
