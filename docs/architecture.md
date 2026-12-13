@@ -114,3 +114,17 @@ does not mutate the artifact or lifecycle fields and always returns
 `lifecycle_authorized: false`. It is not a replacement for cryptographic
 signature verification, authenticated scanner/advisory feeds, hardware
 qualification, or a separately authorized lifecycle controller.
+
+
+## BDFS and KPort consumer boundary
+
+`lkfm.consumers` provides metadata-only BDFS and KPort adapters. Each requires a
+version-1 qualified decision with no reasons, exact artifact ID/digest/source
+revision binding, a versioned consumer policy, and an allowed target architecture.
+KPort additionally requires a target profile ID. The resulting handoff retains
+artifact and qualification provenance while explicitly setting
+`transfer_performed: false` and `lifecycle_authorized: false`.
+
+These contracts are not live artifact transport, image assembly, deployment, or
+installation integrations. BDFS and KPort must independently validate the
+handoff and may not bypass LKFM's central qualification decision.
