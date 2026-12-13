@@ -353,5 +353,28 @@ class ContractSchemaTests(unittest.TestCase):
         }
         self.assertTrue(list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(artifact)))
 
+
+    def test_active_trust_root_requires_fresh_revocation_evidence_shape(self):
+        schema = load_json(SCHEMA_DIR / "trust-root-record.schema.json")
+        root = {
+            "schema_version": 1, "root_id": "release-2026", "signer_identity": "release-ci",
+            "algorithm": "ed25519", "key_fingerprint": "sha256:" + "a" * 64,
+            "status": "active", "not_before": "2026-01-01T00:00:00Z",
+            "not_after": "2027-01-01T00:00:00Z", "provenance_uri": "https://keys.example/root-record",
+            "revocation": {"status": "good", "checked_at": "2026-12-13T12:00:00Z", "evidence_uri": "https://keys.example/revocation"}
+        }
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(root)
+
+    def test_active_trust_root_without_revocation_evidence_is_rejected(self):
+        schema = load_json(SCHEMA_DIR / "trust-root-record.schema.json")
+        root = {
+            "schema_version": 1, "root_id": "release-2026", "signer_identity": "release-ci",
+            "algorithm": "ed25519", "key_fingerprint": "sha256:" + "a" * 64,
+            "status": "active", "not_before": "2026-01-01T00:00:00Z",
+            "not_after": "2027-01-01T00:00:00Z", "provenance_uri": "https://keys.example/root-record",
+            "revocation": {"status": "unknown"}
+        }
+        self.assertTrue(list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(root)))
+
 if __name__ == "__main__":
     unittest.main()

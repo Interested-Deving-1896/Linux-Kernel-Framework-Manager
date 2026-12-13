@@ -97,3 +97,23 @@ Use `compute_artifact_digest(artifact_bytes)` to calculate the digest from the
 actual byte sequence before evaluating signature evidence. Do not accept an
 artifact digest copied from an untrusted manifest as a substitute for hashing
 the artifact bytes being considered.
+
+
+## Public trust-root lifecycle
+
+`schemas/lkfm/trust-root-record.schema.json` defines public signer identity,
+algorithm, key fingerprint, validity interval, provenance, lifecycle state,
+and revocation evidence. It contains no private key material. Active roots require
+a `good` revocation record with timestamp and evidence URI; revoked roots require
+revocation evidence.
+
+`TrustRootRevocationChecker` is an injected resolver adapter for the existing
+signature trust evaluator. It returns `good` only for an active, in-window root
+with fresh, evidence-backed good revocation status. Revoked roots return
+`revoked`; suspended, retired, expired, stale, unavailable, or malformed
+records return `unknown`, which keeps signature trust indeterminate.
+
+This is a record/evaluation contract, not a key-management service. It does not
+generate or store keys, rotate trust roots, publish revocations, or authenticate
+the resolver's storage. Production root-store access and rotation require
+independent controls and review.

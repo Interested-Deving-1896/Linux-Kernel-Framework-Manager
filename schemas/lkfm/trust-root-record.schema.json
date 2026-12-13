@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/blob/main/schemas/lkfm/trust-root-record.schema.json",
+  "title": "LKFM Public Trust Root Record",
+  "description": "Lifecycle record for public signing identities and revocation state. Never contains private keys or credentials.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "root_id",
+    "signer_identity",
+    "algorithm",
+    "key_fingerprint",
+    "status",
+    "not_before",
+    "not_after",
+    "provenance_uri",
+    "revocation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "root_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "signer_identity": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "algorithm": {
+      "const": "ed25519"
+    },
+    "key_fingerprint": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "suspended",
+        "revoked",
+        "retired"
+      ]
+    },
+    "not_before": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "not_after": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "provenance_uri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "revocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "good",
+            "revoked",
+            "unknown",
+            "not-checked"
+          ]
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence_uri": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "revocation": {
+            "properties": {
+              "status": {
+                "const": "good"
+              },
+              "checked_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "evidence_uri": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "status",
+              "checked_at",
+              "evidence_uri"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "revoked"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "revocation": {
+            "properties": {
+              "status": {
+                "const": "revoked"
+              },
+              "checked_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "evidence_uri": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "status",
+              "checked_at",
+              "evidence_uri"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
