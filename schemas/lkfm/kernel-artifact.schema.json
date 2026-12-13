@@ -304,6 +304,66 @@
         "active",
         "retired"
       ]
+    },
+    "vulnerability_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "assessment_sha256",
+        "assessment_id",
+        "artifact_digest",
+        "source_revision",
+        "policy",
+        "evaluated_at",
+        "assessment"
+      ],
+      "properties": {
+        "decision": {
+          "const": "allowed"
+        },
+        "assessment_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "assessment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "policy_id",
+            "policy_version"
+          ],
+          "properties": {
+            "policy_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "policy_version": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "assessment": {
+          "$ref": "kernel-vulnerability-assessment.schema.json"
+        }
+      }
     }
   },
   "allOf": [
@@ -364,7 +424,8 @@
           }
         },
         "required": [
-          "signature"
+          "signature",
+          "vulnerability_assessment"
         ]
       },
       "else": {
@@ -437,7 +498,8 @@
           }
         },
         "required": [
-          "signature"
+          "signature",
+          "vulnerability_assessment"
         ]
       }
     }
