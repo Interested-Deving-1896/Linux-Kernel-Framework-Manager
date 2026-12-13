@@ -6,6 +6,8 @@ query advisory feeds, decide whether a CVE applies, or change artifact state.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import hashlib
+import json
 from typing import Any, Mapping
 from urllib.parse import urlparse
 
@@ -45,11 +47,20 @@ def evaluate_kernel_vulnerability_gate(
     assessment_id = assessment.get("assessment_id")
     policy_id = policy.get("policy_id")
     policy_version = policy.get("policy_version")
+    try:
+        canonical_assessment = json.dumps(
+            dict(assessment), sort_keys=True, separators=(",", ":"),
+            ensure_ascii=True, allow_nan=False
+        ).encode("utf-8")
+        assessment_sha256 = "sha256:" + hashlib.sha256(canonical_assessment).hexdigest()
+    except (TypeError, ValueError):
+        assessment_sha256 = "unknown"
 
     def result(decision: str, reason: str, unresolved: list[str] | None = None) -> dict[str, Any]:
         return {
             "schema_version": 1,
             "assessment_id": assessment_id if isinstance(assessment_id, str) else "unknown",
+            "assessment_sha256": assessment_sha256,
             "artifact_digest": artifact_digest,
             "source_revision": source_revision,
             "policy": {
@@ -62,6 +73,8 @@ def evaluate_kernel_vulnerability_gate(
             "unresolved_findings": unresolved or [],
         }
 
+    if assessment_sha256 == "unknown":
+        return result("indeterminate", "Assessment contains values that cannot be canonically fingerprinted.")
     if not isinstance(policy_id, str) or not policy_id.strip() or not isinstance(policy_version, str) or not policy_version.strip():
         return result("indeterminate", "A versioned vulnerability policy is required.")
     if assessment.get("schema_version") != 1 or not isinstance(assessment_id, str) or not assessment_id.strip():
@@ -121,3 +134,60 @@ def evaluate_kernel_vulnerability_gate(
     if unresolved:
         return result("denied", "One or more vulnerability findings remain unresolved.", sorted(unresolved))
     return result("allowed", "Assessment is complete, fresh, artifact-bound, source-bound, and all findings have evidence-backed dispositions.")
+
+
+def bind_vulnerability_assessment_to_artifact(
+    artifact: Mapping[str, Any],
+    assessment: Mapping[str, Any],
+    gate_result: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Copy an artifact and attach its exact assessment plus gate evaluation.
+
+    The SHA-256 value is a canonical content fingerprint for mismatch detection,
+    not a signature or proof that the scanner/database is authentic.
+    """
+    if not all(isinstance(value, Mapping) for value in (artifact, assessment, gate_result)):
+        raise ValueError("artifact, assessment, and gate result must be mappings")
+    if gate_result.get("decision") != "allowed":
+        raise ValueError("only an allowed vulnerability gate result can be bound")
+    try:
+        canonical = json.dumps(
+            dict(assessment), sort_keys=True, separators=(",", ":"),
+            ensure_ascii=True, allow_nan=False
+        ).encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        raise ValueError("assessment must be canonical JSON data") from exc
+    fingerprint = "sha256:" + hashlib.sha256(canonical).hexdigest()
+    if gate_result.get("assessment_sha256") != fingerprint:
+        raise ValueError("gate result does not match the exact assessment contents")
+    digest = artifact.get("artifact_digest")
+    source = artifact.get("source")
+    if not isinstance(source, Mapping):
+        raise ValueError("artifact source identity is required")
+    revision = source.get("revision")
+    if gate_result.get("artifact_digest") != digest or assessment.get("artifact_digest") != digest:
+        raise ValueError("assessment and gate result must match the exact artifact digest")
+    if gate_result.get("source_revision") != revision or not isinstance(assessment.get("source"), Mapping) or assessment["source"].get("revision") != revision:
+        raise ValueError("assessment and gate result must match the exact artifact source revision")
+    assessment_id = assessment.get("assessment_id")
+    if not isinstance(assessment_id, str) or not assessment_id.strip() or gate_result.get("assessment_id") != assessment_id:
+        raise ValueError("assessment identity does not match the gate result")
+    policy = gate_result.get("policy")
+    evaluated_at = gate_result.get("evaluated_at")
+    if not isinstance(policy, Mapping) or not all(
+        isinstance(policy.get(key), str) and policy[key].strip()
+        for key in ("policy_id", "policy_version")
+    ) or not isinstance(evaluated_at, str) or not evaluated_at.strip():
+        raise ValueError("gate policy and evaluation provenance are required")
+    bound_artifact = dict(artifact)
+    bound_artifact["vulnerability_assessment"] = {
+        "decision": "allowed",
+        "assessment_sha256": fingerprint,
+        "assessment_id": assessment_id,
+        "artifact_digest": digest,
+        "source_revision": revision,
+        "policy": dict(policy),
+        "evaluated_at": evaluated_at,
+        "assessment": dict(assessment),
+    }
+    return bound_artifact

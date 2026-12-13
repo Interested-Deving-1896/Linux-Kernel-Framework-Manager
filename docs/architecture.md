@@ -83,3 +83,15 @@ Automated development must not flash firmware/ROM, write SPI, mutate EFI/NVRAM, 
 LKFM exports qualified kernel artifacts and evidence to BDFS. BDFS supplies rootfs/image/deployment context and hardware/firmware evidence. KPort supplies target/toolchain/package/initrd qualification. Neither may bypass LKFM's artifact assessment gate.
 
 BDFS's embedded LKM and LkfBuildProvider remain operational until parity tests demonstrate that the LKFM adapters preserve behavior and safety. Include local-file, provider, last-build and package-backend paths. UKM and LKM adapters must converge on the same artifact qualification boundary while retaining distinct source provenance and compatibility surfaces.
+
+
+## Vulnerability assessment and artifact qualification
+
+A qualified kernel artifact must carry a complete vulnerability assessment bound
+to its exact artifact digest and source revision. The assessment records the
+scanner, advisory database and freshness, target, scan completion, and finding
+dispositions. LKFM's policy evaluator fails closed on unresolved findings,
+unapproved scanners, stale feeds, incomplete scans, or identity mismatches.
+Evidence-backed mitigated/not-affected dispositions remain subject to independent
+review. The gate and artifact binding do not themselves prove scanner/feed
+authenticity or authorize installation.

@@ -304,6 +304,66 @@
         "active",
         "retired"
       ]
+    },
+    "vulnerability_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "assessment_sha256",
+        "assessment_id",
+        "artifact_digest",
+        "source_revision",
+        "policy",
+        "evaluated_at",
+        "assessment"
+      ],
+      "properties": {
+        "decision": {
+          "const": "allowed"
+        },
+        "assessment_sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "assessment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "policy_id",
+            "policy_version"
+          ],
+          "properties": {
+            "policy_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "policy_version": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "evaluated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "assessment": {
+          "$ref": "#/$defs/kernelVulnerabilityAssessment"
+        }
+      }
     }
   },
   "allOf": [
@@ -364,7 +424,8 @@
           }
         },
         "required": [
-          "signature"
+          "signature",
+          "vulnerability_assessment"
         ]
       },
       "else": {
@@ -437,9 +498,218 @@
           }
         },
         "required": [
-          "signature"
+          "signature",
+          "vulnerability_assessment"
         ]
       }
     }
-  ]
+  ],
+  "$defs": {
+    "kernelVulnerabilityAssessment": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/blob/main/schemas/lkfm/kernel-vulnerability-assessment.schema.json",
+      "title": "LKFM Kernel Vulnerability Assessment",
+      "description": "Evidence record for a vulnerability scan bound to an exact kernel artifact and source revision. This contract does not itself perform vulnerability discovery.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "assessment_id",
+        "assessed_at",
+        "artifact_digest",
+        "source",
+        "target",
+        "scanner",
+        "database",
+        "scan_status",
+        "findings"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "assessment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "assessed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "artifact_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "revision"
+          ],
+          "properties": {
+            "repository": {
+              "type": "string",
+              "format": "uri"
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+            }
+          }
+        },
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "architecture",
+            "kernel_release"
+          ],
+          "properties": {
+            "architecture": {
+              "enum": [
+                "i386",
+                "x86_64",
+                "armv7",
+                "aarch64",
+                "riscv64",
+                "loongarch64",
+                "other"
+              ]
+            },
+            "kernel_release": {
+              "type": "string",
+              "minLength": 1
+            },
+            "profile_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "scanner": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "database": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version",
+            "updated_at"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "updated_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "scan_status": {
+          "enum": [
+            "complete",
+            "incomplete",
+            "failed"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "severity",
+              "status",
+              "component"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "severity": {
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low",
+                  "unknown"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "mitigated",
+                  "not_affected"
+                ]
+              },
+              "component": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fixed_in": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_uri": {
+                "type": "string",
+                "format": "uri"
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "mitigated",
+                        "not_affected"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "evidence_uri"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
 }
