@@ -94,6 +94,11 @@ class KernelVulnerabilityGateTests(unittest.TestCase):
                 policy=self.policy, evaluated_at="not-a-time"
             )
 
+    def test_non_json_assessment_cannot_be_allowed(self):
+        assessment = self.assessment()
+        assessment["unexpected"] = {1, 2, 3}
+        self.assertEqual(self.evaluate(assessment)["decision"], "indeterminate")
+
 
 
     def test_allowed_assessment_binds_to_exact_artifact(self):
