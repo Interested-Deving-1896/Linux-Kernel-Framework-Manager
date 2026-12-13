@@ -58,6 +58,25 @@ class ContractSchemaTests(unittest.TestCase):
                     "reason": "All signature trust checks passed."
                 }
             },
+            "vulnerability_assessment": {
+                "decision": "allowed",
+                "assessment_sha256": "sha256:" + "e" * 64,
+                "assessment_id": "scan-001",
+                "artifact_digest": "sha256:" + "c" * 64,
+                "source_revision": "a" * 40,
+                "policy": {"policy_id": "kernel-security", "policy_version": "1"},
+                "evaluated_at": "2026-12-13T12:00:00Z",
+                "assessment": {
+                    "schema_version": 1, "assessment_id": "scan-001",
+                    "assessed_at": "2026-12-13T11:55:00Z",
+                    "artifact_digest": "sha256:" + "c" * 64,
+                    "source": {"repository": "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git", "revision": "a" * 40},
+                    "target": {"architecture": "x86_64", "kernel_release": "6.12.1"},
+                    "scanner": {"id": "approved-scanner", "version": "1.0"},
+                    "database": {"id": "advisory-db", "version": "2026-12-13", "updated_at": "2026-12-13T11:00:00Z"},
+                    "scan_status": "complete", "findings": []
+                }
+            },
             "qualification": {
                 "status": "qualified",
                 "checks": ["build-tests", "package-integrity", "target-profile"],
@@ -307,6 +326,32 @@ class ContractSchemaTests(unittest.TestCase):
             "findings": [{"id": "CVE-2099-0001", "severity": "high", "status": "mitigated", "component": "kernel"}]
         }
         self.assertTrue(list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(assessment)))
+
+
+    def test_qualified_artifact_requires_vulnerability_assessment(self):
+        schema = load_json(SCHEMA_DIR / "kernel-artifact.schema.json")
+        artifact = {
+            "schema_version": 1, "artifact_id": "qualified-without-vulnerability-assessment",
+            "source": {"repository": "https://example.invalid/linux.git", "revision": "a" * 40},
+            "build": {"provider": "lkf", "toolchain": "gcc", "config_digest": "sha256:" + "b" * 64, "result": "passed"},
+            "target": {"architecture": "x86_64", "kernel_release": "6.12.1"},
+            "artifact_digest": "sha256:" + "c" * 64,
+            "signature": {"status": "verified", "identity": "ci", "evidence_uri": "https://example.invalid/sig",
+                "trust_decision": {
+                    "schema_version": 1, "decision": "verified",
+                    "policy": {"policy_id": "ci", "policy_version": "1"},
+                    "evaluation": {"evaluated_at": "2026-12-13T00:00:00Z", "verifier": "test"},
+                    "artifact_digest": "sha256:" + "c" * 64,
+                    "signature_evidence_uri": "https://example.invalid/sig",
+                    "signer": {"identity": "ci", "key_fingerprint": "sha256:" + "d" * 64},
+                    "verification": {"signature_valid": True, "artifact_digest_match": True, "identity_trusted": True,
+                        "revocation_status": "good", "algorithm": "ed25519"},
+                    "reason": "passed"
+                }},
+            "qualification": {"status": "qualified", "checks": ["tests"], "security_review": "passed"},
+            "lifecycle": "qualified"
+        }
+        self.assertTrue(list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(artifact)))
 
 if __name__ == "__main__":
     unittest.main()
