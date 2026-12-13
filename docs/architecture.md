@@ -22,7 +22,7 @@ LKFM coordinates kernel build providers, kernel inventory/providers, package bac
 2. Normalize results into versioned LKFM contracts while retaining provider-specific evidence.
 3. Plan source, configuration, patches, toolchain, build, packaging and target qualification.
 4. Build through LKF or a separately qualified provider. LKF remains Kbuild owner for the LKF path.
-5. Assess artifact identity, source commit, config digest, toolchain, dependency closure, digest, signature/trust, test results, security status and target compatibility.
+5. Assess artifact identity, source commit, config digest, toolchain, dependency closure, digest, signature/trust, test results, security status and target compatibility. The artifact contract rejects the qualified state unless build results pass, at least one qualification check is recorded, security review passes, and a verified signature identity/evidence URI is present.
 6. Promote only when all required gates pass. Missing or contradictory evidence fails closed.
 7. Operate through explicit lifecycle actions; inspect/plan/dry-run are defaults.
 
