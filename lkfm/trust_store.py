@@ -53,6 +53,14 @@ class SQLiteTrustRootStore:
         connection.execute("PRAGMA secure_delete = ON")
         return connection
 
+    def _secure_permissions(self) -> None:
+        for candidate in (self._path, Path(str(self._path) + "-wal"), Path(str(self._path) + "-shm")):
+            try:
+                if candidate.exists():
+                    os.chmod(candidate, 0o600)
+            except OSError:
+                pass
+
     def _initialize(self) -> None:
         connection = self._connect()
         try:
@@ -74,10 +82,7 @@ class SQLiteTrustRootStore:
                     event_sha256 TEXT NOT NULL
                 );
             """)
-            try:
-                os.chmod(self._path, 0o600)
-            except OSError:
-                pass
+            self._secure_permissions()
         finally:
             connection.close()
 
@@ -171,6 +176,7 @@ class SQLiteTrustRootStore:
                 (_hash(event), sequence),
             )
             connection.commit()
+            self._secure_permissions()
             return next_version
         except Exception:
             connection.rollback()
@@ -186,6 +192,7 @@ class SQLiteTrustRootStore:
                 "FROM trust_root_events ORDER BY sequence"
             ).fetchall()
         previous_hash = None
+        latest_by_root = {}
         for row in rows:
             event = {
                 "sequence": row["sequence"], "root_id": row["root_id"],
@@ -196,4 +203,8 @@ class SQLiteTrustRootStore:
             if row["previous_event_sha256"] != previous_hash or row["event_sha256"] != _hash(event):
                 return False
             previous_hash = row["event_sha256"]
-        return True
+            latest_by_root[row["root_id"]] = row["record_sha256"]
+        with self._connect() as connection:
+            current_rows = connection.execute("SELECT root_id, record_json FROM trust_roots").fetchall()
+        current_by_root = {row["root_id"]: _hash(json.loads(row["record_json"])) for row in current_rows}
+        return current_by_root == latest_by_root
