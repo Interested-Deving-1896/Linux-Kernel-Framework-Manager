@@ -134,9 +134,37 @@ class Ed25519AttestationVerifierTests(unittest.TestCase):
             sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False,
         ).encode()
         attestation["signature"] = self.sign(payload)
+        import tempfile
+        from pathlib import Path
+        from lkfm.trust_roots import TrustRootRevocationChecker
+        from lkfm.trust_store import SQLiteTrustRootStore
+
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        store = SQLiteTrustRootStore(
+            Path(temporary.name) / "roots.sqlite3",
+            authorization_verifier=lambda *_: True,
+        )
+        store.put({
+            "schema_version": 1, "root_id": "scanner-root",
+            "signer_identity": "scanner-release", "algorithm": "ed25519",
+            "key_fingerprint": self.fingerprint, "status": "active",
+            "not_before": "2026-01-01T00:00:00Z", "not_after": "2027-01-01T00:00:00Z",
+            "provenance_uri": "https://keys.example/root",
+            "revocation": {"status": "good", "checked_at": "2026-12-13T11:30:00Z",
+                           "evidence_uri": "https://keys.example/revocation"},
+        }, expected_version=None, authorization={"approved": True})
+        revocation_checker = TrustRootRevocationChecker(
+            root_resolver=store.resolve, max_revocation_age_seconds=3600,
+            clock=lambda: self.now,
+        )
+        verifier = Ed25519AttestationVerifier(
+            root_resolver=store.resolve, public_key_resolver=lambda _fp: self.public,
+            revocation_checker=revocation_checker, clock=lambda: self.now,
+        )
         result = evaluate_authenticated_vulnerability_evidence(
             assessment, database_snapshot=snapshot, attestation=attestation,
-            signature_verifier=self.verifier, artifact_digest=digest,
+            signature_verifier=verifier, artifact_digest=digest,
             source_revision=revision,
             policy={"policy_id": "security", "policy_version": "1",
                     "allowed_scanners": ["scanner-a"], "max_database_age_seconds": 86400,
@@ -145,6 +173,7 @@ class Ed25519AttestationVerifierTests(unittest.TestCase):
         )
         self.assertEqual(result["decision"], "allowed")
         self.assertEqual(result["evidence_authentication"]["status"], "verified")
+        self.assertTrue(store.verify_audit_chain())
 
 
 if __name__ == "__main__":
