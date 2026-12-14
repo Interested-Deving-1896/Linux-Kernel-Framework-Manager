@@ -14,7 +14,7 @@ class GrypeReportAdapterTests(unittest.TestCase):
             "descriptor": {
                 "name": "grype",
                 "version": "0.87.0",
-                "db": {"version": "2026-12-13", "built": "2026-12-13T10:00:00Z"},
+                "db": {"schemaVersion": 6, "built": "2026-12-13T10:00:00Z"},
             },
             "matches": [
                 {
@@ -61,7 +61,7 @@ class GrypeReportAdapterTests(unittest.TestCase):
             self.normalize(scan_completed=None)
 
     def test_wrong_scanner_is_rejected(self):
-        report = self.report(descriptor={"name": "other", "version": "1", "db": {"version": "v1", "built": "2026-12-13T10:00:00Z"}})
+        report = self.report(descriptor={"name": "other", "version": "1", "db": {"schemaVersion": 6, "built": "2026-12-13T10:00:00Z"}})
         with self.assertRaises(ValueError):
             self.normalize(report)
 
