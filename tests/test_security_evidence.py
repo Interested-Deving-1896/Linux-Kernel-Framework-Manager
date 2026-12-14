@@ -78,7 +78,8 @@ class AuthenticatedEvidenceTests(unittest.TestCase):
         self.assertEqual(r["evidence_authentication"]["status"], "verification_unavailable")
 
     def test_snapshot_tampering_is_denied(self):
-        self.assertEqual(self.evaluate(snapshot=b"changed").get("decision"), "denied")
+        original_attestation = self.attestation(snapshot=self.snapshot)
+        self.assertEqual(self.evaluate(snapshot=b"changed", attestation=original_attestation).get("decision"), "denied")
 
     def test_assessment_tampering_is_denied(self):
         a = self.assessment()
