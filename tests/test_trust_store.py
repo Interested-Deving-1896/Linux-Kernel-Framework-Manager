@@ -95,6 +95,12 @@ class TrustRootStoreTests(unittest.TestCase):
             connection.execute("UPDATE trust_root_events SET action='tampered' WHERE sequence=1")
         self.assertFalse(self.store.verify_audit_chain())
 
+    def test_audit_chain_detects_current_record_tampering(self):
+        self.store.put(self.record(), expected_version=None, authorization=self.auth())
+        with sqlite3.connect(self.path) as connection:
+            connection.execute("UPDATE trust_roots SET record_json = ? WHERE root_id = ?", ("{}", "release-root-1"))
+        self.assertFalse(self.store.verify_audit_chain())
+
     def test_database_file_permissions_are_restricted(self):
         self.store.put(self.record(), expected_version=None, authorization=self.auth())
         self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
