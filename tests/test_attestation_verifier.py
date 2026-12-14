@@ -73,6 +73,39 @@ class Ed25519AttestationVerifierTests(unittest.TestCase):
     def test_malformed_signature_is_rejected(self):
         self.assertIs(self.verifier(b"payload", self.fingerprint, "not-base64!"), False)
 
+
+    def test_sqlite_trust_store_and_revocation_checker_integrate_with_verifier(self):
+        import tempfile
+        from pathlib import Path
+        from lkfm.trust_roots import TrustRootRevocationChecker
+        from lkfm.trust_store import SQLiteTrustRootStore
+
+        with tempfile.TemporaryDirectory() as directory:
+            store = SQLiteTrustRootStore(
+                Path(directory) / "roots.sqlite3",
+                authorization_verifier=lambda *_: True,
+            )
+            store.put({
+                "schema_version": 1, "root_id": "ephemeral-root",
+                "signer_identity": "scanner-release", "algorithm": "ed25519",
+                "key_fingerprint": self.fingerprint, "status": "active",
+                "not_before": "2026-01-01T00:00:00Z", "not_after": "2027-01-01T00:00:00Z",
+                "provenance_uri": "https://keys.example/root",
+                "revocation": {"status": "good", "checked_at": "2026-12-13T11:30:00Z",
+                               "evidence_uri": "https://keys.example/revocation"},
+            }, expected_version=None, authorization={"approved": True})
+            checker = TrustRootRevocationChecker(
+                root_resolver=store.resolve, max_revocation_age_seconds=3600,
+                clock=lambda: self.now,
+            )
+            verifier = Ed25519AttestationVerifier(
+                root_resolver=store.resolve, public_key_resolver=lambda _fp: self.public,
+                revocation_checker=checker, clock=lambda: self.now,
+            )
+            payload = b"persistent-root-backed attestation"
+            self.assertIs(verifier(payload, self.fingerprint, self.sign(payload)), True)
+            self.assertTrue(store.verify_audit_chain())
+
     def test_authenticated_assessment_uses_real_ed25519_verifier(self):
         digest = "sha256:" + "a" * 64
         revision = "b" * 40
