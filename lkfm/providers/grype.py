@@ -80,7 +80,8 @@ def normalize_grype_report(
     if scanner_id.lower() != "grype":
         raise ValueError("report descriptor is not Grype")
     scanner_version = _required_text(descriptor.get("version"), "descriptor.version")
-    database_version = _required_text(db.get("version"), "descriptor.db.version")
+    # Current Grype JSON reports expose schemaVersion, not a generic version.
+    database_version = _required_text(str(db.get("schemaVersion", db.get("version", ""))), "descriptor.db.schemaVersion")
     database_updated_at = _required_text(db.get("built"), "descriptor.db.built")
 
     matches = report.get("matches")
