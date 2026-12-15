@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import tempfile
+import sys
 import unittest
 from pathlib import Path
 
@@ -28,14 +29,14 @@ class GrypeSupervisorPipelineIntegrationTests(unittest.TestCase):
     def write_stub(self, report_bytes, exit_code=0):
         payload = report_bytes.decode("utf-8")
         script = (
-            "#!/usr/bin/env python3\\n"
-            "import pathlib, sys\\n"
-            "args = sys.argv[1:]\\n"
-            "assert args[0].startswith('dir:')\\n"
-            "assert args[args.index('--output') + 1] == 'json'\\n"
+            f"#!{sys.executable}\n"
+            "import pathlib, sys\n"
+            "args = sys.argv[1:]\n"
+            "assert args[0].startswith('dir:')\n"
+            "assert args[args.index('--output') + 1] == 'json'\n"
             "pathlib.Path(args[args.index('--file') + 1]).write_text("
-            + repr(payload) + ", encoding='utf-8')\\n"
-            f"sys.exit({exit_code})\\n"
+            + repr(payload) + ", encoding='utf-8')\n"
+            f"sys.exit({exit_code})\n"
         )
         self.executable.write_text(script, encoding="utf-8")
         self.executable.chmod(0o700)
