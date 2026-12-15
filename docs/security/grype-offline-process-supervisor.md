@@ -1,0 +1,26 @@
+# Offline Grype process supervisor
+
+```python
+from lkfm.providers.grype_supervisor import run_grype_offline
+
+result = run_grype_offline(
+    "/opt/lkfm/bin/grype",
+    "/srv/lkfm/readonly-kernel-root",
+    "/srv/lkfm/grype-db-cache",
+    timeout_seconds=300,
+)
+report_bytes = result["report_bytes"]
+scan_completed = result["scan_completed"]
+```
+
+`lkfm.providers.grype_supervisor.run_grype_offline` is a process boundary, not a sandbox implementation. It requires absolute paths to a regular Grype executable, an existing target directory, and a pre-populated database cache. It launches Grype without a shell, uses an isolated temporary working directory and config home, discards inherited credentials/proxy/Grype settings, disables automatic database and application update checks, enforces a bounded timeout, and accepts only exit code zero plus a non-empty UTF-8 JSON report with a Grype descriptor.
+
+The returned `report_bytes` are the exact bytes written by Grype. Pass those bytes to `normalize_grype_report` and then to `evaluate_grype_evidence_pipeline`; the supervisor's `scan_completed` flag is derived only after a successful process exit and report validation.
+
+## Required deployment controls
+
+The caller must run this process inside a disposable, least-privilege VM or container with read-only target and database mounts, no network interface or egress policy, resource limits, and a pinned/verified Grype executable. The module itself does **not** enforce namespaces, seccomp, cgroups, container isolation, read-only mounts, or network denial; it reports `sandbox_enforced: false` to make that limitation explicit.
+
+The database cache must be prepared from the exact archive bytes already verified by `verify_grype_database_archive` and authenticated through LKFM's trusted attestation path. Grype's `db import` command is intentionally not invoked here: database import/extraction is a separate controlled preparation step. The supervisor does not download Grype, fetch feeds, import/extract archives, select trust roots, verify signatures, evaluate vulnerability policy, or perform kernel lifecycle operations.
+
+A valid scanner report is not authenticated evidence by itself. Preserve the exact report bytes, archive bytes, manifest bytes, scanner binary digest/version, source/artifact/target identity, and signed attestation as one assessment record. `scan_completed` proves process completion only; it does not prove scan coverage or that the target was the intended artifact.

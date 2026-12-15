@@ -77,3 +77,61 @@ def evaluate_grype_evidence_pipeline(
         "report_sha256": grype_report_digest(report_bytes),
         "decision": decision,
     }
+
+
+def run_grype_evidence_pipeline(
+    executable: str,
+    target_directory: str,
+    database_cache_directory: str,
+    manifest_bytes: bytes,
+    database_archive_bytes: bytes,
+    *,
+    assessment_id: str,
+    assessed_at: str,
+    artifact_digest: str,
+    source_repository: str,
+    source_revision: str,
+    target: Mapping[str, Any],
+    attestation: Mapping[str, Any],
+    signature_verifier: Callable[[bytes, str, str], bool],
+    policy: Mapping[str, Any],
+    timeout_seconds: int = 300,
+    evaluated_at: str | None = None,
+) -> dict[str, Any]:
+    """Execute the offline supervisor, then authenticate and evaluate its report.
+
+    The executable, target, and pre-imported database cache must be provisioned
+    by a separately controlled isolated runner. This function does not create
+    the OS sandbox or authenticate the scanner binary/cache itself.
+    """
+    from lkfm.providers.grype_supervisor import run_grype_offline
+
+    execution = run_grype_offline(
+        executable,
+        target_directory,
+        database_cache_directory,
+        timeout_seconds=timeout_seconds,
+    )
+    result = evaluate_grype_evidence_pipeline(
+        execution["report_bytes"],
+        manifest_bytes,
+        database_archive_bytes,
+        assessment_id=assessment_id,
+        assessed_at=assessed_at,
+        artifact_digest=artifact_digest,
+        source_repository=source_repository,
+        source_revision=source_revision,
+        target=target,
+        scan_completed=execution["scan_completed"],
+        attestation=attestation,
+        signature_verifier=signature_verifier,
+        policy=policy,
+        evaluated_at=evaluated_at,
+    )
+    result["execution"] = {
+        "exit_code": execution["exit_code"],
+        "scan_completed": execution["scan_completed"],
+        "network_updates_disabled": execution["network_updates_disabled"],
+        "sandbox_enforced": execution["sandbox_enforced"],
+    }
+    return result
