@@ -68,12 +68,12 @@ class GrypeSupervisorTests(unittest.TestCase):
     def test_executable_change_during_execution_fails_closed(self):
         payload = json.dumps(REPORT)
         script = (
-            f"#!{__import__('sys').executable}\\n"
-            "import pathlib, sys\\n"
-            "args = sys.argv[1:]\\n"
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys\n"
+            "args = sys.argv[1:]\n"
             "pathlib.Path(args[args.index('--file') + 1]).write_text("
-            + repr(payload) + ", encoding='utf-8')\\n"
-            "pathlib.Path(__file__).write_text('changed executable bytes')\\n"
+            + repr(payload) + ", encoding='utf-8')\n"
+            "pathlib.Path(__file__).write_text('changed executable bytes')\n"
         )
         self.binary.write_text(script, encoding="utf-8")
         self.binary.chmod(0o700)
