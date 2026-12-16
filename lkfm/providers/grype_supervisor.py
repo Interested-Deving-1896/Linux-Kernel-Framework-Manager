@@ -8,6 +8,7 @@ exact JSON report bytes only after a successful process exit.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import stat
@@ -45,6 +46,15 @@ def _absolute_directory(path: str | os.PathLike[str], name: str) -> Path:
     return candidate
 
 
+def _executable_digest(binary: Path) -> str:
+    """Fingerprint the executable bytes observed immediately around execution."""
+    digest = hashlib.sha256()
+    with binary.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return "sha256:" + digest.hexdigest()
+
+
 def run_grype_offline(
     executable: str | os.PathLike[str],
     target_directory: str | os.PathLike[str],
@@ -59,12 +69,17 @@ def run_grype_offline(
     database import, archive extraction, or host lifecycle operation occurs.
     A successful JSON parse is not a signature/trust decision; callers must
     pass these exact bytes through the authenticated evidence pipeline.
+
+    scanner_executable_sha256 records the executable file bytes observed before
+    and after the process. A mismatch fails closed. This fingerprint is not
+    publisher authentication, a trusted version pin, or a sandbox guarantee.
     """
     binary = _absolute_executable(executable)
     target = _absolute_directory(target_directory, "target_directory")
     db_cache = _absolute_directory(database_cache_directory, "database_cache_directory")
     if not isinstance(timeout_seconds, int) or isinstance(timeout_seconds, bool) or not 1 <= timeout_seconds <= 3600:
         raise ValueError("timeout_seconds must be an integer from 1 through 3600")
+    executable_digest_before = _executable_digest(binary)
 
     with tempfile.TemporaryDirectory(prefix="lkfm-grype-") as isolated:
         work = Path(isolated)
@@ -108,6 +123,12 @@ def run_grype_offline(
                 f"Grype exited unsuccessfully (exit code {completed.returncode})"
             )
         try:
+            executable_digest_after = _executable_digest(binary)
+        except OSError as exc:
+            raise GrypeExecutionError("Grype executable became unavailable during execution") from exc
+        if executable_digest_after != executable_digest_before:
+            raise GrypeExecutionError("Grype executable bytes changed during execution")
+        try:
             report_bytes = report_path.read_bytes()
         except OSError as exc:
             raise GrypeExecutionError("Grype completed without writing its JSON report") from exc
@@ -128,6 +149,7 @@ def run_grype_offline(
             "command": command,
             "stdout": completed.stdout,
             "stderr": completed.stderr,
+            "scanner_executable_sha256": executable_digest_before,
             "network_updates_disabled": True,
             "sandbox_enforced": False,
         }
