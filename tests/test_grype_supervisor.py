@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import unittest
@@ -57,6 +58,10 @@ class GrypeSupervisorTests(unittest.TestCase):
         self.assertEqual(result["report_bytes"], json.dumps(REPORT).encode())
         self.assertIs(result["scan_completed"], True)
         self.assertEqual(result["exit_code"], 0)
+        self.assertEqual(
+            result["scanner_executable_sha256"],
+            "sha256:" + hashlib.sha256(self.binary.read_bytes()).hexdigest(),
+        )
         self.assertTrue(result["network_updates_disabled"])
         self.assertFalse(result["sandbox_enforced"])
 
