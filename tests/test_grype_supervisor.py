@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import unittest
@@ -57,8 +58,27 @@ class GrypeSupervisorTests(unittest.TestCase):
         self.assertEqual(result["report_bytes"], json.dumps(REPORT).encode())
         self.assertIs(result["scan_completed"], True)
         self.assertEqual(result["exit_code"], 0)
+        self.assertEqual(
+            result["scanner_executable_sha256"],
+            "sha256:" + hashlib.sha256(self.binary.read_bytes()).hexdigest(),
+        )
         self.assertTrue(result["network_updates_disabled"])
         self.assertFalse(result["sandbox_enforced"])
+
+    def test_executable_change_during_execution_fails_closed(self):
+        payload = json.dumps(REPORT)
+        script = (
+            "#!/usr/bin/env python3\n"
+            "import pathlib, sys\n"
+            "args = sys.argv[1:]\n"
+            "pathlib.Path(args[args.index('--file') + 1]).write_text("
+            + repr(payload) + ", encoding='utf-8')\n"
+            "pathlib.Path(__file__).write_text('changed executable bytes')\n"
+        )
+        self.binary.write_text(script, encoding="utf-8")
+        self.binary.chmod(0o700)
+        with self.assertRaisesRegex(GrypeExecutionError, "changed during execution"):
+            run_grype_offline(self.binary, self.target, self.db)
 
     def test_nonzero_exit_is_not_a_completed_scan(self):
         self._write_stub(2, REPORT)

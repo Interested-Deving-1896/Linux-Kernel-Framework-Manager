@@ -131,6 +131,7 @@ def run_grype_evidence_pipeline(
     result["execution"] = {
         "exit_code": execution["exit_code"],
         "scan_completed": execution["scan_completed"],
+        "scanner_executable_sha256": execution["scanner_executable_sha256"],
         "network_updates_disabled": execution["network_updates_disabled"],
         "sandbox_enforced": execution["sandbox_enforced"],
     }
