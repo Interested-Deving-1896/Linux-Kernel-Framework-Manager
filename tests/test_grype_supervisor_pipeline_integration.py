@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import sys
@@ -60,6 +61,10 @@ class GrypeSupervisorPipelineIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(result["decision"]["decision"], "allowed")
         self.assertTrue(result["execution"]["scan_completed"])
+        self.assertEqual(
+            result["execution"]["scanner_executable_sha256"],
+            "sha256:" + hashlib.sha256(self.executable.read_bytes()).hexdigest(),
+        )
         self.assertTrue(result["execution"]["network_updates_disabled"])
         self.assertFalse(result["execution"]["sandbox_enforced"])
 
