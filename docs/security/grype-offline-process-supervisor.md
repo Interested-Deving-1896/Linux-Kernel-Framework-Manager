@@ -27,3 +27,25 @@ The caller must run this process inside a disposable, least-privilege VM or cont
 The database cache must be prepared from the exact archive bytes already verified by `verify_grype_database_archive` and authenticated through LKFM's trusted attestation path. Grype's `db import` command is intentionally not invoked here: database import/extraction is a separate controlled preparation step. The supervisor does not download Grype, fetch feeds, import/extract archives, select trust roots, verify signatures, evaluate vulnerability policy, or perform kernel lifecycle operations.
 
 A valid scanner report is not authenticated evidence by itself. Preserve the exact report bytes, archive bytes, manifest bytes, scanner binary digest/version, source/artifact/target identity, and signed attestation as one assessment record. `scan_completed` proves process completion only; it does not prove scan coverage or that the target was the intended artifact.
+
+
+## Signed executable-digest binding
+
+The supervisor returns `scanner_executable_sha256`, computed from the executable bytes
+immediately before and after process execution. The authenticated vulnerability
+attestation schema supports version 2, which includes this value in the canonical
+signed payload. The supervisor-backed `run_grype_evidence_pipeline` passes its
+observed digest directly into the authenticated-evidence evaluator; callers cannot
+substitute a separate digest argument on this path.
+
+A supervisor-backed run therefore requires a version-2 attestation whose
+`scanner_executable_sha256` exactly matches the supervisor observation. A missing
+or legacy version-1 attestation is indeterminate; a mismatch is denied. Version-1
+attestations remain supported by the lower-level evidence API only when no
+supervisor-observed executable digest is supplied, preserving existing offline
+non-supervisor integrations.
+
+The digest is a byte fingerprint, not proof of publisher identity, release
+authenticity, trusted version pinning, or protection against substitution followed
+by restoration. Independent release provenance verification and OS sandbox
+qualification remain separate prerequisites.
