@@ -1,0 +1,21 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/blob/main/schemas/lkfm/grype-database-publisher-statement.schema.json",
+  "title":"LKFM Grype Database Publisher Statement",
+  "description":"Detached signed statement binding exact Grype database manifest and archive bytes to an independently pinned publisher identity.",
+  "type":"object","additionalProperties":false,
+  "required":["schema_version","purpose","publisher_identity","manifest_sha256","archive_sha256","database_id","schema_version_upstream","built","issued_at","signer_fingerprint","signature"],
+  "properties":{
+    "schema_version":{"const":1},
+    "purpose":{"const":"lkfm.grype-database-snapshot"},
+    "publisher_identity":{"type":"string","minLength":1,"maxLength":256},
+    "manifest_sha256":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+    "archive_sha256":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+    "database_id":{"type":"string","minLength":1},
+    "schema_version_upstream":{"type":"integer","minimum":1},
+    "built":{"type":"string","format":"date-time"},
+    "issued_at":{"type":"string","format":"date-time"},
+    "signer_fingerprint":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+    "signature":{"type":"string","minLength":1,"description":"Detached signature over canonical JSON of every other statement field."}
+  }
+}
