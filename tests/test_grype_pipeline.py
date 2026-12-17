@@ -40,12 +40,12 @@ class GrypeEvidencePipelineTests(unittest.TestCase):
             scan_completed=True,
         )
 
-    def attestation(self, assessment):
+    def attestation(self, assessment, scanner_executable_sha256=None):
         canonical = json.dumps(
             assessment, sort_keys=True, separators=(",", ":"), ensure_ascii=True
         ).encode()
         digest = lambda data: "sha256:" + hashlib.sha256(data).hexdigest()
-        return {
+        result = {
             "schema_version": 1,
             "assessment_sha256": digest(canonical),
             "database_sha256": digest(self.archive),
@@ -59,6 +59,10 @@ class GrypeEvidencePipelineTests(unittest.TestCase):
             "signer_fingerprint": "sha256:" + "c" * 64,
             "signature": "c2lnbmF0dXJl",
         }
+        if scanner_executable_sha256 is not None:
+            result["schema_version"] = 2
+            result["scanner_executable_sha256"] = scanner_executable_sha256
+        return result
 
     @property
     def policy(self):
@@ -70,7 +74,8 @@ class GrypeEvidencePipelineTests(unittest.TestCase):
         }
 
     def evaluate(self, *, report=None, archive=None, manifest=None,
-                 scan_completed=True, verifier=None, attestation=None):
+                 scan_completed=True, verifier=None, attestation=None,
+                 scanner_executable_sha256=None):
         raw_report = self.report() if report is None else report
         assessment = self.assessment(raw_report)
         return evaluate_grype_evidence_pipeline(
@@ -85,6 +90,7 @@ class GrypeEvidencePipelineTests(unittest.TestCase):
             attestation=self.attestation(assessment) if attestation is None else attestation,
             signature_verifier=verifier or (lambda *_: True),
             policy=self.policy, evaluated_at="2026-12-13T11:30:00Z",
+            scanner_executable_sha256=scanner_executable_sha256,
         )
 
     def test_complete_authenticated_empty_scan_reaches_policy_gate(self):
@@ -128,6 +134,36 @@ class GrypeEvidencePipelineTests(unittest.TestCase):
         result = self.evaluate(report=self.report([match]))
         self.assertNotEqual(result["decision"]["decision"], "allowed")
         self.assertEqual(result["assessment"]["findings"][0]["status"], "open")
+
+
+    def test_supervisor_digest_requires_matching_v2_signed_attestation(self):
+        report = self.report()
+        assessment = self.assessment(report)
+        executable_digest = "sha256:" + "d" * 64
+        attestation = self.attestation(assessment, executable_digest)
+        result = self.evaluate(attestation=attestation,
+                               scanner_executable_sha256=executable_digest)
+        self.assertEqual(result["decision"]["decision"], "allowed")
+        self.assertEqual(
+            result["decision"]["evidence_authentication"]["scanner_executable_sha256"],
+            executable_digest,
+        )
+
+    def test_supervisor_digest_mismatch_is_denied(self):
+        report = self.report()
+        assessment = self.assessment(report)
+        attestation = self.attestation(assessment, "sha256:" + "d" * 64)
+        result = self.evaluate(attestation=attestation,
+                               scanner_executable_sha256="sha256:" + "e" * 64)
+        self.assertEqual(result["decision"]["decision"], "denied")
+        self.assertEqual(
+            result["decision"]["evidence_authentication"]["status"],
+            "scanner_executable_binding_mismatch",
+        )
+
+    def test_supervisor_digest_rejects_legacy_v1_attestation(self):
+        result = self.evaluate(scanner_executable_sha256="sha256:" + "d" * 64)
+        self.assertEqual(result["decision"]["decision"], "indeterminate")
 
 
 if __name__ == "__main__":
