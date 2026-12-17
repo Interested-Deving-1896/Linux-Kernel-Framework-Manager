@@ -31,6 +31,7 @@ def evaluate_grype_evidence_pipeline(
     signature_verifier: Callable[[bytes, str, str], bool],
     policy: Mapping[str, Any],
     evaluated_at: str | None = None,
+    scanner_executable_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Verify report/database identity, authenticate bytes, then apply policy.
 
@@ -68,6 +69,7 @@ def evaluate_grype_evidence_pipeline(
         source_revision=source_revision,
         policy=policy,
         evaluated_at=evaluated_at,
+        scanner_executable_sha256=scanner_executable_sha256,
     )
     return {
         "schema_version": 1,
@@ -127,6 +129,7 @@ def run_grype_evidence_pipeline(
         signature_verifier=signature_verifier,
         policy=policy,
         evaluated_at=evaluated_at,
+        scanner_executable_sha256=execution["scanner_executable_sha256"],
     )
     result["execution"] = {
         "exit_code": execution["exit_code"],
