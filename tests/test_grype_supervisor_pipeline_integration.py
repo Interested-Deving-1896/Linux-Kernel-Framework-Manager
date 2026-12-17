@@ -46,6 +46,7 @@ class GrypeSupervisorPipelineIntegrationTests(unittest.TestCase):
         report = self.fixture.report()
         assessment = self.fixture.assessment(report)
         self.write_stub(report)
+        executable_digest = "sha256:" + hashlib.sha256(self.executable.read_bytes()).hexdigest()
         result = run_grype_evidence_pipeline(
             str(self.executable), str(self.target), str(self.database_cache),
             self.fixture.manifest(), self.fixture.archive,
@@ -54,7 +55,7 @@ class GrypeSupervisorPipelineIntegrationTests(unittest.TestCase):
             source_repository="https://github.com/example/linux.git",
             source_revision=self.fixture.revision,
             target={"architecture": "x86_64", "kernel_release": "6.12.1"},
-            attestation=self.fixture.attestation(assessment),
+            attestation=self.fixture.attestation(assessment, executable_digest),
             signature_verifier=lambda *_: True,
             policy=self.fixture.policy, timeout_seconds=10,
             evaluated_at="2026-12-13T11:30:00Z",
