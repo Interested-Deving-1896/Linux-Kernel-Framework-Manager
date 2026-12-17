@@ -9,11 +9,14 @@ from lkfm.security import evaluate_kernel_vulnerability_gate
 
 _FINGERPRINT = re.compile(r"^sha256:[0-9a-f]{64}$")
 
+
 def _canonical(value: Mapping[str, Any]) -> bytes:
     return json.dumps(dict(value), sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode("utf-8")
 
+
 def _sha256(data: bytes) -> str:
     return "sha256:" + hashlib.sha256(data).hexdigest()
+
 
 def evaluate_authenticated_vulnerability_evidence(
     assessment: Mapping[str, Any], *, database_snapshot: bytes,
@@ -21,12 +24,14 @@ def evaluate_authenticated_vulnerability_evidence(
     signature_verifier: Callable[[bytes, str, str], bool],
     artifact_digest: str, source_revision: str,
     policy: Mapping[str, Any], evaluated_at: str | None = None,
+    scanner_executable_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Verify signed provenance before allowing the normalized findings gate.
 
-    The injected verifier receives canonical payload bytes, signer fingerprint,
-    and encoded signature. It must independently resolve the public key and
-    establish trust/revocation. No network, scanning, or key management occurs.
+    When scanner_executable_sha256 is supplied by the process supervisor, a
+    version-2 attestation is mandatory and must bind that exact observed digest.
+    Legacy version-1 evidence remains supported only for callers without a
+    supervisor-observed executable digest.
     """
     result = {
         "schema_version": 1,
@@ -41,13 +46,28 @@ def evaluate_authenticated_vulnerability_evidence(
     if not isinstance(database_snapshot, bytes) or not database_snapshot or not callable(signature_verifier):
         result["reason"] = "Exact non-empty database bytes and a trusted signature verifier are required."
         return result
-    fields = (
+    version = attestation.get("schema_version")
+    legacy_fields = {
         "schema_version", "assessment_sha256", "database_sha256", "database_id",
         "database_version", "database_updated_at", "scanner_id", "scanner_version",
         "artifact_digest", "source_revision", "signer_fingerprint", "signature",
-    )
-    if set(attestation) != set(fields) or attestation.get("schema_version") != 1:
+    }
+    v2_fields = legacy_fields | {"scanner_executable_sha256"}
+    expected_fields = v2_fields if version == 2 else legacy_fields
+    if set(attestation) != expected_fields or version not in (1, 2):
         result["reason"] = "Attestation has missing, unexpected, or unsupported fields."
+        return result
+    if scanner_executable_sha256 is not None:
+        if version != 2 or not isinstance(scanner_executable_sha256, str) or not _FINGERPRINT.fullmatch(scanner_executable_sha256):
+            result["reason"] = "Supervisor-run Grype requires a version-2 attestation and valid executable digest."
+            return result
+        if attestation.get("scanner_executable_sha256") != scanner_executable_sha256:
+            result["decision"] = "denied"
+            result["reason"] = "Attestation does not bind the supervisor-observed scanner executable digest."
+            result["evidence_authentication"] = {"status": "scanner_executable_binding_mismatch"}
+            return result
+    elif version != 1:
+        result["reason"] = "Version-2 attestation requires an independently observed scanner executable digest."
         return result
     try:
         assessment_hash = _sha256(_canonical(assessment))
@@ -55,7 +75,7 @@ def evaluate_authenticated_vulnerability_evidence(
         result["reason"] = "Assessment is not canonical JSON data."
         return result
     database_hash = _sha256(database_snapshot)
-    scanner, database, source = assessment.get("scanner"), assessment.get("database"), assessment.get("source")
+    scanner, database = assessment.get("scanner"), assessment.get("database")
     expected = {
         "assessment_sha256": assessment_hash, "database_sha256": database_hash,
         "database_id": database.get("id") if isinstance(database, Mapping) else None,
@@ -95,4 +115,6 @@ def evaluate_authenticated_vulnerability_evidence(
         "assessment_sha256": assessment_hash, "database_sha256": database_hash,
         "signature_verified": True, "database_snapshot_supplied_as_bytes": True,
     }
+    if scanner_executable_sha256 is not None:
+        result["evidence_authentication"]["scanner_executable_sha256"] = scanner_executable_sha256
     return result
