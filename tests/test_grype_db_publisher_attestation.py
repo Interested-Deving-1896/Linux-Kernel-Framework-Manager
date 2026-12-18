@@ -42,11 +42,12 @@ class GrypeDatabasePublisherStatementTests(unittest.TestCase):
         return fingerprint == self.signer and signature == "test-signature" and bool(payload)
 
     def verify(self, statement=None, **kwargs):
+        kwargs.setdefault("now", self.now)
         return verify_grype_database_publisher_statement(
             self.manifest(), self.archive, statement or self.statement(),
             signature_verifier=self.verifier,
             trusted_publishers={self.signer: "example-approved-publisher"},
-            now=self.now, **kwargs,
+            **kwargs,
         )
 
     def test_valid_exact_byte_binding(self):
