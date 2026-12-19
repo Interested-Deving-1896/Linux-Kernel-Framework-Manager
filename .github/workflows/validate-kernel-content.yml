@@ -21,7 +21,12 @@ jobs:
   manifest-contract:
     runs-on: ubuntu-latest
     steps:
+      # Validate the proposed head commit directly. The synthetic PR merge ref
+      # can be unavailable for draft PRs or transient GitHub merge-ref states.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
