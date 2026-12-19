@@ -1,0 +1,91 @@
+# ARTEX integration: kernel security assurance
+
+## Decision
+
+Treat [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) and the local
+[Interested-Deving-1896/ARTEX](https://github.com/Interested-Deving-1896/ARTEX)
+repository as security-assessment systems that can provide optional, externally
+operated evidence to LKFM. ARTEX is not a kernel build system, kernel test
+harness, source-of-truth, or qualification authority.
+
+The initial integration is an out-of-process, metadata-only evidence adapter.
+Do not vendor ARTEX into LKFM or import its Go packages into kernel build tools.
+Keep its AGPL-3.0 licensing and service boundary explicit; any future combined
+distribution or derivative work requires a separate license review.
+
+## Responsibilities
+
+- LKFM owns kernel source identity, patch/config/toolchain provenance,
+  artifact digests, target compatibility, qualification policy, evidence
+  normalization, and lifecycle authorization.
+- ARTEX may conduct separately authorized security assessments of explicitly
+  scoped services and assets associated with kernel development and
+  distribution: build APIs, artifact registries, package/update endpoints,
+  signing/metadata services, and test-lab web interfaces.
+- Kernel-native validation remains in KUnit, kselftest, syzkaller, compiler
+  diagnostics, static analysis, reproducible-build checks, and architecture/
+  hardware test matrices. ARTEX findings do not replace these.
+- Flavour repositories provide exact source/config/patch/build identity and
+  consume LKFM's normalized assessment result; they do not reinterpret raw
+  ARTEX output as a pass.
+
+## Evidence hand-off
+
+A future adapter must produce a versioned, signed or independently authenticated
+assessment envelope binding at least:
+
+- ARTEX repository, release/version, immutable commit and deployment identity;
+- task/assessment ID, start/end times, operator and approval record;
+- exact authorized target allow-list and its digest, exclusions, and scope
+  decision source;
+- LKFM source commit, flavour, patch/config digests, architecture, build ID,
+  artifact SHA-256, and target profile where applicable;
+- ARTEX task configuration, tool/agent profile, scanner/tool versions, and
+  execution mode;
+- finding IDs, severity, confidence, disposition, evidence object digests,
+  redaction status, and retest lineage;
+- explicit coverage, skipped checks, errors, and completion state.
+
+The adapter must recompute or independently verify digests and exact bindings.
+An ARTEX task ID, dashboard status, screenshot, or goal_met state alone is not
+qualification evidence. Missing, stale, partial, unverifiable, or mismatched
+records yield indeterminate; confirmed policy violations yield blocked.
+Only LKFM's own evaluator can decide whether the resulting evidence satisfies
+a kernel-artifact policy. lifecycle_authorized remains false unless a distinct
+LKFM lifecycle authorization is granted.
+
+## Scope and execution safety
+
+ARTEX is an offensive-security tool. No scan, exploit, fuzzing campaign, traffic
+capture, or active probing may run against upstream projects, public services,
+third-party infrastructure, or production endpoints without written,
+target-specific authorization. Default integration mode is offline inventory,
+schema validation, evidence import, and dry-run planning.
+
+Every live ARTEX task must have an explicit per-task allow-list, explicit deny
+rules, rate/concurrency/time budgets, an operator, and an approval record.
+Review imported scanner output before ingestion: ARTEX documents that
+ingest_bbot trusts scanner-provided scope metadata, and that tasks without an
+allow-list can admit non-blocked in-scope assets. Do not treat scanner scope
+labels as an independent authorization proof. Keep credentials, raw secrets,
+unredacted traffic, and private keys out of LKFM manifests and CI logs.
+
+## Rollout
+
+1. Record immutable upstream and local ARTEX source snapshots and compare them;
+   do not assume the local repository is identical to upstream.
+2. Complete license, provenance, security-advisory, deployment-isolation, and
+   supported-version review.
+3. Define and validate the assessment-envelope schema plus adversarial fixtures.
+4. Implement a read-only ARTEX export/import adapter with strict digest and
+   target/source binding.
+5. Add offline contract tests and fixture-only CI.
+6. Add opt-in lab-only integration tests after a separate written scope
+   authorization; keep all production scanning disabled by default.
+
+## Non-goals
+
+This integration does not execute ARTEX, build or install kernels, load modules,
+modify boot/EFI/NVRAM/firmware state, publish releases, propagate mirrors, or
+authorize deployment. It does not grant ARTEX agents general access to FSA,
+GitHub, GitLab, build credentials, signing keys, or kernel release workflows.
