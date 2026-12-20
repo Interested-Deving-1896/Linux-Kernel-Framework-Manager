@@ -3,8 +3,9 @@
   "assessment": {
     "assessment_id": "artex-fixture-0001",
     "status": "completed",
-    "started_at": "2026-12-19T12:00:00Z",
-    "finished_at": "2026-12-19T12:01:00Z",
+    "started_at": "2026-12-20T12:00:00Z",
+    "finished_at": "2026-12-20T12:01:00Z",
+    "expires_at": "2026-12-21T12:01:00Z",
     "operator_id": "fixture-operator"
   },
   "authorization": {
