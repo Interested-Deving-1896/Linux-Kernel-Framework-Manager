@@ -89,3 +89,38 @@ This integration does not execute ARTEX, build or install kernels, load modules,
 modify boot/EFI/NVRAM/firmware state, publish releases, propagate mirrors, or
 authorize deployment. It does not grant ARTEX agents general access to FSA,
 GitHub, GitLab, build credentials, signing keys, or kernel release workflows.
+
+## Available offline ARTEX export path
+
+The community ARTEX source exposes an authenticated findings export at
+`GET /api/exploration/findings/export?scope=all&format=json`. It returns a
+JSON array of ARTEX finding DTOs. The traffic subsystem separately exposes
+`GET /api/traffic/export/har`; HAR is supplementary traffic data, not a
+complete assessment envelope. Both routes require an ARTEX administrator
+bearer token. Export only from an ARTEX instance and findings collection that
+the operator is authorized to access.
+
+LKFM PR #30 now supplies an offline importer:
+`tools/artex_contract/import_findings.py`. It reads a previously downloaded
+JSON export and a separately reviewed LKFM context envelope; it does not
+contact ARTEX, run tasks, or scan targets. Example:
+
+```bash
+python tools/artex_contract/import_findings.py findings.json \
+  --context reviewed-context.json --output assessment-envelope.json
+python tools/artex_contract/validate.py assessment-envelope.json
+```
+
+The importer deliberately marks authentication unverified, coverage incomplete,
+and each finding's policy classification unknown because the findings export
+does not prove signer identity, full assessment coverage, or target authorization.
+Its result therefore remains `indeterminate` until an independent trust
+mechanism and complete evidence/coverage records are supplied and verified.
+It never infers authorization or kernel qualification from ARTEX status, findings,
+or traffic captures. The importer omits finding narrative/body content and does
+not ingest HAR traffic as proof. No credential belongs in the context envelope.
+
+The JSON schema requires assessment expiry; expired or time-inconsistent
+envelopes are indeterminate or invalid. The dedicated CI workflow initializes
+Git with SHA-256 object format to match LKFM's repository and runs fixture-only
+validation without network targets.
