@@ -8,7 +8,7 @@ on:
       - "tests/test_artex_envelope_contract.py"
       - ".github/workflows/artex-envelope-contract.yml"
   push:
-    branches: [main]
+    branches: [main, feat/artex-assessment-envelope-contract]
     paths:
       - "schemas/lkfm/artex-assessment-envelope.schema.json"
       - "tools/artex_contract/**"
