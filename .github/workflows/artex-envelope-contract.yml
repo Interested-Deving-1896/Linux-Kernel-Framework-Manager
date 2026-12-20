@@ -40,4 +40,4 @@ jobs:
       - name: Validate offline fixture
         run: python tools/artex_contract/validate.py tests/fixtures/artex/valid-offline-envelope.json
       - name: Run contract tests
-        run: python -m unittest discover -s tests -p 'test_artex_envelope_contract.py' -v
+        run: python -m unittest discover -s tests -p 'test_artex_*.py' -v
