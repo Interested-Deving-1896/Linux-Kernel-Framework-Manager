@@ -28,8 +28,10 @@ def evaluate(envelope: dict[str, Any], now: datetime | None = None) -> str:
     """Return a transport disposition, never a kernel qualification result."""
     if not envelope["authorization"]["scope_authorized"]:
         return "blocked"
-    if any(item["policy_violation"] for item in envelope["findings"]):
+    if any(item["policy_violation"] is True for item in envelope["findings"]):
         return "blocked"
+    if any(item["policy_violation"] != False for item in envelope["findings"]):
+        return "indeterminate"
     assessment = envelope["assessment"]
     started = datetime.fromisoformat(assessment["started_at"].replace("Z", "+00:00"))
     finished = datetime.fromisoformat(assessment["finished_at"].replace("Z", "+00:00"))
