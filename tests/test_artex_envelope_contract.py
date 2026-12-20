@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "artex_contract"))
 from validate import evaluate, load_json, validate  # noqa: E402
+from import_findings import normalize_findings  # noqa: E402
 
 
 class ArtexEnvelopeContractTests(unittest.TestCase):
@@ -58,6 +59,33 @@ class ArtexEnvelopeContractTests(unittest.TestCase):
             "policy_violation": True
         }]
         self.assertEqual(evaluate(item), "blocked")
+
+    def test_unknown_policy_classification_is_indeterminate(self):
+        item = copy.deepcopy(self.fixture)
+        item["findings"] = [{
+            "finding_id": "unclassified",
+            "severity": "unknown",
+            "confidence": "unknown",
+            "disposition": "open",
+            "evidence_digests": [],
+            "policy_violation": "unknown"
+        }]
+        self.assertEqual(evaluate(item), "indeterminate")
+
+    def test_art_ex_json_import_never_claims_complete_proof(self):
+        exported = [{
+            "id": "node-1",
+            "finding_id": "finding-7",
+            "severity": "high",
+            "status": "confirmed",
+            "summary": "fixture only"
+        }]
+        imported = normalize_findings(exported, self.fixture)
+        self.assertEqual(imported["findings"][0]["finding_id"], "finding-7")
+        self.assertEqual(imported["findings"][0]["policy_violation"], "unknown")
+        self.assertFalse(imported["authorization"]["authentication"]["verified"])
+        self.assertFalse(imported["coverage"]["complete"])
+        self.assertEqual(evaluate(imported), "indeterminate")
 
     def test_lifecycle_authorization_cannot_be_true(self):
         item = copy.deepcopy(self.fixture)
