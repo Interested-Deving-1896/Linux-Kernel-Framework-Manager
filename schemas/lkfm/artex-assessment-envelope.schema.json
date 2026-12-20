@@ -82,7 +82,7 @@
           "confidence": { "enum": ["high", "medium", "low", "unknown"] },
           "disposition": { "enum": ["open", "accepted", "false_positive", "fixed", "retest_required"] },
           "evidence_digests": { "type": "array", "items": { "$ref": "#/$defs/sha256" } },
-          "policy_violation": { "type": "boolean" }
+          "policy_violation": { "enum": [true, false, "unknown"] }
         }
       }
     },
