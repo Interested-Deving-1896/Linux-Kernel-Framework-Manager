@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lkfm.example/schemas/artex-assessment-envelope-1.0.0.json",
+  "title": "LKFM ARTEX Assessment Envelope",
+  "description": "Evidence transport contract only. Validation never grants kernel qualification or lifecycle authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "assessment", "authorization", "target_scope", "artifacts", "execution", "findings", "coverage", "evidence", "lkfm_evaluation"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "assessment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["assessment_id", "status", "started_at", "finished_at", "operator_id"],
+      "properties": {
+        "assessment_id": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["completed", "partial", "failed", "cancelled"] },
+        "started_at": { "type": "string", "format": "date-time" },
+        "finished_at": { "type": "string", "format": "date-time" },
+        "operator_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "authorization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["approval_id", "scope_authorized", "approval_record_digest", "authentication"],
+      "properties": {
+        "approval_id": { "type": "string", "minLength": 1 },
+        "scope_authorized": { "type": "boolean" },
+        "approval_record_digest": { "$ref": "#/$defs/sha256" },
+        "authentication": {
+          "type": "object", "additionalProperties": false,
+          "required": ["method", "verified", "signer_identity", "envelope_digest"],
+          "properties": {
+            "method": { "enum": ["detached_signature", "trusted_attestation", "independent_record"] },
+            "verified": { "type": "boolean" },
+            "signer_identity": { "type": "string", "minLength": 1 },
+            "envelope_digest": { "$ref": "#/$defs/sha256" }
+          }
+        }
+      }
+    },
+    "target_scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["allowlist", "allowlist_sha256", "deny_rules", "scope_decision_source"],
+      "properties": {
+        "allowlist": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "format": "uri" } },
+        "allowlist_sha256": { "$ref": "#/$defs/sha256" },
+        "deny_rules": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "scope_decision_source": { "type": "string", "minLength": 1 }
+      }
+    },
+    "artifacts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artex_repository", "artex_commit", "artex_version", "deployment_digest"],
+      "properties": {
+        "artex_repository": { "type": "string", "format": "uri" },
+        "artex_commit": { "$ref": "#/$defs/gitObjectId" },
+        "artex_version": { "type": "string", "minLength": 1 },
+        "deployment_digest": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "execution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "task_config_digest", "tool_profile", "tool_versions", "rate_budget", "time_budget_seconds"],
+      "properties": {
+        "mode": { "enum": ["offline_import", "offline_inventory", "authorized_lab_assessment"] },
+        "task_config_digest": { "$ref": "#/$defs/sha256" },
+        "tool_profile": { "type": "string", "minLength": 1 },
+        "tool_versions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "rate_budget": { "type": "string", "minLength": 1 },
+        "time_budget_seconds": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["finding_id", "severity", "confidence", "disposition", "evidence_digests", "policy_violation"],
+        "properties": {
+          "finding_id": { "type": "string", "minLength": 1 },
+          "severity": { "enum": ["critical", "high", "medium", "low", "info", "unknown"] },
+          "confidence": { "enum": ["high", "medium", "low", "unknown"] },
+          "disposition": { "enum": ["open", "accepted", "false_positive", "fixed", "retest_required"] },
+          "evidence_digests": { "type": "array", "items": { "$ref": "#/$defs/sha256" } },
+          "policy_violation": { "type": "boolean" }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["complete", "checks_total", "checks_completed", "skipped_checks", "errors"],
+      "properties": {
+        "complete": { "type": "boolean" },
+        "checks_total": { "type": "integer", "minimum": 0 },
+        "checks_completed": { "type": "integer", "minimum": 0 },
+        "skipped_checks": { "type": "array", "items": { "type": "string" } },
+        "errors": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["object_digest", "redacted", "media_type", "retest_of"],
+        "properties": {
+          "object_digest": { "$ref": "#/$defs/sha256" },
+          "redacted": { "type": "boolean" },
+          "media_type": { "type": "string", "minLength": 1 },
+          "retest_of": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "lkfm_evaluation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_commit", "flavour", "patch_digest", "config_digest", "architecture", "build_id", "artifact_sha256", "target_profile", "lifecycle_authorized"],
+      "properties": {
+        "source_commit": { "$ref": "#/$defs/gitObjectId" },
+        "flavour": { "type": "string", "minLength": 1 },
+        "patch_digest": { "$ref": "#/$defs/sha256" },
+        "config_digest": { "$ref": "#/$defs/sha256" },
+        "architecture": { "type": "string", "minLength": 1 },
+        "build_id": { "type": "string", "minLength": 1 },
+        "artifact_sha256": { "$ref": "#/$defs/sha256" },
+        "target_profile": { "type": "string", "minLength": 1 },
+        "lifecycle_authorized": { "const": false }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "gitObjectId": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" }
+  }
+}
