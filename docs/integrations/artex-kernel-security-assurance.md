@@ -72,16 +72,23 @@ unredacted traffic, and private keys out of LKFM manifests and CI logs.
 
 ## Rollout
 
-1. Record immutable upstream and local ARTEX source snapshots and compare them;
-   do not assume the local repository is identical to upstream.
-2. Complete license, provenance, security-advisory, deployment-isolation, and
-   supported-version review.
-3. Define and validate the assessment-envelope schema plus adversarial fixtures.
-4. Implement a read-only ARTEX export/import adapter with strict digest and
-   target/source binding.
-5. Add offline contract tests and fixture-only CI.
-6. Add opt-in lab-only integration tests after a separate written scope
-   authorization; keep all production scanning disabled by default.
+1. **Partially complete:** compare the targeted README, architecture, module,
+   license, and security-policy files in upstream and the local continuation.
+   Those inspected files matched at comparison time; this is not a full-tree,
+   branch, or commit-equivalence audit.
+2. **Pending:** complete license, provenance, security-advisory,
+   deployment-isolation, and supported-version review.
+3. **Implemented in LKFM PR #30:** versioned assessment-envelope schema,
+   offline fixture, expiry and allow-list digest validation, and fail-closed
+   transport dispositions.
+4. **Partially implemented in LKFM PR #30:** offline import of ARTEX findings
+   JSON export. Cryptographic signature verification, authenticated API
+   fetching, complete coverage/evidence reconciliation, and independent
+   source-to-artifact verification remain pending.
+5. **Implemented in LKFM PR #30:** fixture-only CI with SHA-256-native checkout;
+   exact-head PR CI passed all 12 contract tests.
+6. **Not started:** opt-in lab-only integration tests after separate written
+   scope authorization; production scanning remains disabled by default.
 
 ## Non-goals
 
