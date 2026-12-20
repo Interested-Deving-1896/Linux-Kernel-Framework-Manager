@@ -1,0 +1,63 @@
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "artex_contract"))
+from validate import evaluate, load_json, validate  # noqa: E402
+
+
+class ArtexEnvelopeContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schema = load_json(ROOT / "schemas/lkfm/artex-assessment-envelope.schema.json")
+        cls.fixture = load_json(ROOT / "tests/fixtures/artex/valid-offline-envelope.json")
+
+    def test_valid_fixture_is_structurally_valid(self):
+        self.assertEqual(validate(self.fixture, self.schema), [])
+
+    def test_valid_fixture_is_only_eligible_for_lkfm_evaluation(self):
+        self.assertEqual(evaluate(self.fixture), "eligible_for_lkfm_evaluation")
+
+    def test_unverified_authentication_is_indeterminate(self):
+        item = copy.deepcopy(self.fixture)
+        item["authorization"]["authentication"]["verified"] = False
+        self.assertEqual(evaluate(item), "indeterminate")
+
+    def test_incomplete_coverage_is_indeterminate(self):
+        item = copy.deepcopy(self.fixture)
+        item["coverage"]["complete"] = False
+        self.assertEqual(evaluate(item), "indeterminate")
+
+    def test_scope_denial_is_blocked(self):
+        item = copy.deepcopy(self.fixture)
+        item["authorization"]["scope_authorized"] = False
+        self.assertEqual(evaluate(item), "blocked")
+
+    def test_policy_violation_is_blocked(self):
+        item = copy.deepcopy(self.fixture)
+        item["findings"] = [{
+            "finding_id": "fixture-policy-violation",
+            "severity": "high",
+            "confidence": "high",
+            "disposition": "open",
+            "evidence_digests": [],
+            "policy_violation": True
+        }]
+        self.assertEqual(evaluate(item), "blocked")
+
+    def test_lifecycle_authorization_cannot_be_true(self):
+        item = copy.deepcopy(self.fixture)
+        item["lkfm_evaluation"]["lifecycle_authorized"] = True
+        self.assertTrue(any("lifecycle_authorized" in message for message in validate(item, self.schema)))
+
+    def test_allowlist_digest_mismatch_is_rejected(self):
+        item = copy.deepcopy(self.fixture)
+        item["target_scope"]["allowlist_sha256"] = "0" * 64
+        self.assertTrue(any("digest mismatch" in message for message in validate(item, self.schema)))
+
+
+if __name__ == "__main__":
+    unittest.main()
