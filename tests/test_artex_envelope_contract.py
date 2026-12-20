@@ -21,6 +21,17 @@ class ArtexEnvelopeContractTests(unittest.TestCase):
     def test_valid_fixture_is_only_eligible_for_lkfm_evaluation(self):
         self.assertEqual(evaluate(self.fixture), "eligible_for_lkfm_evaluation")
 
+    def test_expired_envelope_is_indeterminate(self):
+        from datetime import datetime, timezone
+        item = copy.deepcopy(self.fixture)
+        item["assessment"]["expires_at"] = "2020-01-01T00:00:00Z"
+        self.assertEqual(evaluate(item, now=datetime(2026, 12, 20, tzinfo=timezone.utc)), "indeterminate")
+
+    def test_invalid_assessment_time_order_is_rejected(self):
+        item = copy.deepcopy(self.fixture)
+        item["assessment"]["expires_at"] = item["assessment"]["started_at"]
+        self.assertTrue(any("expires_at" in message for message in validate(item, self.schema)))
+
     def test_unverified_authentication_is_indeterminate(self):
         item = copy.deepcopy(self.fixture)
         item["authorization"]["authentication"]["verified"] = False
