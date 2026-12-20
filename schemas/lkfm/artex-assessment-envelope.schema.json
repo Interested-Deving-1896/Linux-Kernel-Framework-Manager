@@ -10,12 +10,13 @@
     "schema_version": { "const": "1.0.0" },
     "assessment": {
       "type": "object", "additionalProperties": false,
-      "required": ["assessment_id", "status", "started_at", "finished_at", "operator_id"],
+      "required": ["assessment_id", "status", "started_at", "finished_at", "expires_at", "operator_id"],
       "properties": {
         "assessment_id": { "type": "string", "minLength": 1 },
         "status": { "enum": ["completed", "partial", "failed", "cancelled"] },
         "started_at": { "type": "string", "format": "date-time" },
         "finished_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" },
         "operator_id": { "type": "string", "minLength": 1 }
       }
     },
