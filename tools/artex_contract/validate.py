@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -23,12 +24,21 @@ def canonical_allowlist_digest(allowlist: list[str]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
-def evaluate(envelope: dict[str, Any]) -> str:
+def evaluate(envelope: dict[str, Any], now: datetime | None = None) -> str:
     """Return a transport disposition, never a kernel qualification result."""
     if not envelope["authorization"]["scope_authorized"]:
         return "blocked"
     if any(item["policy_violation"] for item in envelope["findings"]):
         return "blocked"
+    assessment = envelope["assessment"]
+    started = datetime.fromisoformat(assessment["started_at"].replace("Z", "+00:00"))
+    finished = datetime.fromisoformat(assessment["finished_at"].replace("Z", "+00:00"))
+    expires = datetime.fromisoformat(assessment["expires_at"].replace("Z", "+00:00"))
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        raise ValueError("now must be timezone-aware")
+    if finished <= started or expires <= finished or current >= expires:
+        return "indeterminate"
     auth = envelope["authorization"]["authentication"]
     coverage = envelope["coverage"]
     if not auth["verified"]:
@@ -46,6 +56,15 @@ def validate(envelope: dict[str, Any], schema: dict[str, Any]) -> list[str]:
     errors = sorted(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(envelope),
                     key=lambda error: list(error.absolute_path))
     messages = [f"{'/'.join(map(str, error.absolute_path)) or '$'}: {error.message}" for error in errors]
+    if not messages:
+        assessment = envelope["assessment"]
+        started = datetime.fromisoformat(assessment["started_at"].replace("Z", "+00:00"))
+        finished = datetime.fromisoformat(assessment["finished_at"].replace("Z", "+00:00"))
+        expires = datetime.fromisoformat(assessment["expires_at"].replace("Z", "+00:00"))
+        if finished <= started:
+            messages.append("assessment.finished_at: must be later than started_at")
+        if expires <= finished:
+            messages.append("assessment.expires_at: must be later than finished_at")
     if not messages:
         expected = canonical_allowlist_digest(envelope["target_scope"]["allowlist"])
         if expected != envelope["target_scope"]["allowlist_sha256"]:
