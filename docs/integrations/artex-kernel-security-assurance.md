@@ -96,8 +96,7 @@ The community ARTEX source exposes an authenticated findings export at
 `GET /api/exploration/findings/export?scope=all&format=json`. It returns a
 JSON array of ARTEX finding DTOs. The traffic subsystem separately exposes
 `GET /api/traffic/export/har`; HAR is supplementary traffic data, not a
-complete assessment envelope. Both routes require an ARTEX administrator
-bearer token. Export only from an ARTEX instance and findings collection that
+complete assessment envelope. Both routes require an authenticated ARTEX bearer token. Export only from an ARTEX instance and findings collection that
 the operator is authorized to access.
 
 LKFM PR #30 now supplies an offline importer:
