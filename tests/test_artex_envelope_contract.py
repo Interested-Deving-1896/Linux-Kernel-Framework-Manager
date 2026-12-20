@@ -81,6 +81,7 @@ class ArtexEnvelopeContractTests(unittest.TestCase):
             "summary": "fixture only"
         }]
         imported = normalize_findings(exported, self.fixture)
+        self.assertEqual(validate(imported, self.schema), [])
         self.assertEqual(imported["findings"][0]["finding_id"], "finding-7")
         self.assertEqual(imported["findings"][0]["policy_violation"], "unknown")
         self.assertFalse(imported["authorization"]["authentication"]["verified"])
