@@ -81,10 +81,12 @@ unredacted traffic, and private keys out of LKFM manifests and CI logs.
 3. **Implemented in LKFM PR #30:** versioned assessment-envelope schema,
    offline fixture, expiry and allow-list digest validation, and fail-closed
    transport dispositions.
-4. **Partially implemented in LKFM PR #30:** offline import of ARTEX findings
-   JSON export. Cryptographic signature verification, authenticated API
-   fetching, complete coverage/evidence reconciliation, and independent
-   source-to-artifact verification remain pending.
+4. **Implemented across stacked LKFM PRs #30 and #36:** offline import of
+   ARTEX findings JSON plus optional Ed25519 detached-signature verification
+   integrated into the envelope validator. Bare findings imports remain
+   unverified and incomplete. Authenticated API fetching, complete
+   coverage/evidence reconciliation, and independent source-to-artifact
+   verification remain pending.
 5. **Implemented in LKFM PR #30:** fixture-only CI with SHA-256-native checkout;
    exact-head PR CI passed all 12 contract tests.
 6. **Not started:** opt-in lab-only integration tests after separate written
