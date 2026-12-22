@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "assessment": {
+    "assessment_id": "artex-fixture-0001",
+    "status": "completed",
+    "started_at": "2026-12-20T12:00:00Z",
+    "finished_at": "2026-12-20T12:01:00Z",
+    "expires_at": "2030-12-21T12:01:00Z",
+    "operator_id": "fixture-operator"
+  },
+  "authorization": {
+    "approval_id": "offline-fixture-approval",
+    "scope_authorized": true,
+    "approval_record_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "authentication": {
+      "method": "independent_record",
+      "verified": true,
+      "signer_identity": "fixture-reviewer",
+      "envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "target_scope": {
+    "allowlist": [
+      "https://lab.example.invalid/build-api"
+    ],
+    "allowlist_sha256": "edbd78014eea495b38476d5567ee40d489ead21079faeabf4cfb833ef33caf67",
+    "deny_rules": [
+      "all public upstream hosts",
+      "all production endpoints"
+    ],
+    "scope_decision_source": "fixture-only; no network access"
+  },
+  "artifacts": {
+    "artex_repository": "https://github.com/BaaRai/ARTEX",
+    "artex_commit": "0123456789abcdef0123456789abcdef01234567",
+    "artex_version": "fixture-pinned",
+    "deployment_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "execution": {
+    "mode": "offline_import",
+    "task_config_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "tool_profile": "fixture-no-tools",
+    "tool_versions": [],
+    "rate_budget": "not-applicable-offline",
+    "time_budget_seconds": 60
+  },
+  "findings": [],
+  "coverage": {
+    "complete": true,
+    "checks_total": 0,
+    "checks_completed": 0,
+    "skipped_checks": [],
+    "errors": []
+  },
+  "evidence": [],
+  "lkfm_evaluation": {
+    "source_commit": "89abcdef0123456789abcdef0123456789abcdef",
+    "flavour": "fixture",
+    "patch_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "config_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "architecture": "x86_64",
+    "build_id": "fixture-build",
+    "artifact_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "target_profile": "fixture-only",
+    "lifecycle_authorized": false
+  }
+}
