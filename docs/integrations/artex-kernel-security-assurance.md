@@ -87,8 +87,9 @@ unredacted traffic, and private keys out of LKFM manifests and CI logs.
    unverified and incomplete. Authenticated API fetching, complete
    coverage/evidence reconciliation, and independent source-to-artifact
    verification remain pending.
-5. **Implemented in LKFM PR #30:** fixture-only CI with SHA-256-native checkout;
-   exact-head PR CI passed all 12 contract tests.
+5. **Implemented across LKFM PRs #30 and #36:** SHA-256-native offline CI;
+   PR #30's 12 contract tests pass and PR #36's combined 18 contract/signature
+   tests pass on the exact PR head.
 6. **Not started:** opt-in lab-only integration tests after separate written
    scope authorization; production scanning remains disabled by default.
 
