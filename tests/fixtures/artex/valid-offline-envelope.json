@@ -5,7 +5,7 @@
     "status": "completed",
     "started_at": "2026-12-20T12:00:00Z",
     "finished_at": "2026-12-20T12:01:00Z",
-    "expires_at": "2026-12-21T12:01:00Z",
+    "expires_at": "2030-12-21T12:01:00Z",
     "operator_id": "fixture-operator"
   },
   "authorization": {
@@ -20,9 +20,14 @@
     }
   },
   "target_scope": {
-    "allowlist": ["https://lab.example.invalid/build-api"],
+    "allowlist": [
+      "https://lab.example.invalid/build-api"
+    ],
     "allowlist_sha256": "edbd78014eea495b38476d5567ee40d489ead21079faeabf4cfb833ef33caf67",
-    "deny_rules": ["all public upstream hosts", "all production endpoints"],
+    "deny_rules": [
+      "all public upstream hosts",
+      "all production endpoints"
+    ],
     "scope_decision_source": "fixture-only; no network access"
   },
   "artifacts": {
