@@ -47,7 +47,9 @@ class ArtexSignatureVerificationTests(unittest.TestCase):
             self.private_key.sign(canonical_payload(self.envelope))).decode("ascii")
         verified = verify_envelope(self.envelope, signature, self.trust_store)
         self.assertTrue(verified["authorization"]["authentication"]["verified"])
-        self.assertEqual(evaluate(verified), "indeterminate")
+        from datetime import datetime, timezone
+        self.assertEqual(evaluate(verified, now=datetime(2026, 12, 20, 12, 2, tzinfo=timezone.utc)),
+                         "indeterminate")
 
     def test_tampered_payload_is_rejected(self):
         changed = copy.deepcopy(self.envelope)
