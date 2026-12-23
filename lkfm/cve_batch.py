@@ -94,11 +94,13 @@ def import_directory(
     all_ids = sorted({cve for record in records for cve in record["cve_ids"]})
     message_ids = [r["message_id"] for r in records if r["message_id"]]
     duplicate_message_ids = sorted({mid for mid in message_ids if message_ids.count(mid) > 1})
+    missing_message_ids = [r["source_file"] for r in records if not r["message_id"]]
     missing_cve_records = [r["source_file"] for r in records if not r["cve_ids"]]
     coverage_complete = (
         len(records) == expected_messages
         and len(all_ids) == expected_cves
         and not duplicate_message_ids
+        and not missing_message_ids
         and not missing_cve_records
         and all(r["date"] for r in records)
     )
@@ -111,6 +113,7 @@ def import_directory(
         "coverage": {
             "complete": coverage_complete,
             "duplicate_message_ids": duplicate_message_ids,
+            "messages_without_message_ids": missing_message_ids,
             "messages_without_cve_ids": missing_cve_records,
             "messages_without_valid_dates": [r["source_file"] for r in records if not r["date"]],
         },
