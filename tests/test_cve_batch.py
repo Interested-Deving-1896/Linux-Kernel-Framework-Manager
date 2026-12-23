@@ -74,6 +74,20 @@ class CveBatchImporterTests(unittest.TestCase):
             self.assertFalse(result["coverage"]["complete"])
             self.assertEqual(result["coverage"]["duplicate_message_ids"], ["<same>"])
 
+    def test_missing_message_id_keeps_batch_incomplete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "001.eml").write_text(
+                "Date: Tue, 22 Dec 2026 12:00:00 +0000\\n"
+                "Subject: CVE-2026-0001: example\\n\\n",
+                encoding="utf-8",
+            )
+            result = import_directory(root, batch_id="batch",
+                                      source_url="https://example.org/archive",
+                                      expected_messages=1, expected_cves=1)
+            self.assertFalse(result["coverage"]["complete"])
+            self.assertEqual(result["coverage"]["messages_without_message_ids"], ["001.eml"])
+
     def test_missing_or_invalid_date_keeps_batch_incomplete(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
