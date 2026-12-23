@@ -1,8 +1,14 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
+from jsonschema import Draft202012Validator, FormatChecker
+
 from lkfm.cve_batch import import_directory
+
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class CveBatchImporterTests(unittest.TestCase):
@@ -15,7 +21,7 @@ class CveBatchImporterTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-    def test_exact_complete_batch_is_deterministic_and_provenance_bound(self):
+    def test_exact_complete_batch_is_deterministic_and_schema_valid(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.write_message(root, "002.eml", "two", "CVE-2026-0002")
@@ -30,6 +36,8 @@ class CveBatchImporterTests(unittest.TestCase):
             self.assertEqual(first, second)
             self.assertEqual(first["cve_ids"], ["CVE-2026-0001", "CVE-2026-0002"])
             self.assertEqual(len(first["messages"][0]["source_sha256"]), 64)
+            schema = json.loads((ROOT / "schemas/lkfm/kernel-cve-batch.schema.json").read_text(encoding="utf-8"))
+            Draft202012Validator(schema, format_checker=FormatChecker()).validate(first)
 
     def test_missing_message_keeps_batch_incomplete(self):
         with tempfile.TemporaryDirectory() as tmp:
