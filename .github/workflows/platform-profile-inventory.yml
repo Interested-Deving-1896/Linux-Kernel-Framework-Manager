@@ -24,13 +24,27 @@ jobs:
   read-only-discovery:
     runs-on: ubuntu-latest
     steps:
-      # LKFM uses Git's SHA-256 object format; initialize it before checkout
-      # so the runner's default SHA-1 repository does not reject the remote.
-      - name: Initialize SHA-256 Git object format
-        run: git init --object-format=sha256 "$GITHUB_WORKSPACE"
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+      # GitHub's checkout action initializes SHA-1 repositories, while LKFM
+      # intentionally uses SHA-256 Git objects. Fetch only the required source
+      # files through the read-only Contents API instead of cloning the repo.
+      - name: Fetch contract files through GitHub Contents API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          files=(
+            "tools/platform_profile/discover.py"
+            "tests/test_platform_profile_discover.py"
+            "tests/fixtures/platform-profile/inventory-valid.json"
+            "schemas/lkfm/platform-profile-inventory.schema.json"
+          )
+          for path in "${files[@]}"; do
+            mkdir -p "$(dirname "$path")"
+            gh api "repos/${SOURCE_REPOSITORY}/contents/${path}?ref=${SOURCE_REF}" \
+              --jq '.content' | base64 --decode > "$path"
+          done
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
