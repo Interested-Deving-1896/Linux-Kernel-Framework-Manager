@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lkfm.example/schemas/platform-profile-inventory.schema.json",
+  "title": "LKFM Platform Profile Inventory",
+  "description": "Read-only, provenance-bound snapshot of Linux platform-profile providers. It is not a control request or telemetry record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "captured_at",
+    "kernel",
+    "providers",
+    "legacy_aggregate",
+    "observation_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "kernel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release",
+        "flavour",
+        "source_revision",
+        "config_sha256",
+        "architecture",
+        "artifact_sha256"
+      ],
+      "properties": {
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "flavour": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40,64}$"
+        },
+        "patchset_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "build_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "config_platform_profile": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "config_platform_profile_legacy": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider_id",
+          "sysfs_path",
+          "name",
+          "choices",
+          "profile",
+          "transport",
+          "status"
+        ],
+        "properties": {
+          "provider_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sysfs_path": {
+            "type": "string",
+            "pattern": "^/sys/class/platform-profile/platform-profile-[^/]+$"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "profile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transport": {
+            "enum": [
+              "acpi",
+              "embedded-controller",
+              "platform-specific",
+              "software",
+              "unknown"
+            ]
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable",
+              "unsupported",
+              "indeterminate"
+            ]
+          },
+          "evidence_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "legacy_aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "present",
+        "enabled"
+      ],
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "observation_status": {
+      "enum": [
+        "complete",
+        "partial",
+        "indeterminate"
+      ]
+    }
+  }
+}
