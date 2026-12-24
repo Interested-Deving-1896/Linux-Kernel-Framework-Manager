@@ -9,7 +9,7 @@ on:
       - "tests/fixtures/platform-profile/**"
       - ".github/workflows/platform-profile-inventory.yml"
   push:
-    branches: [main]
+    branches: ['**']
     paths:
       - "tools/platform_profile/**"
       - "schemas/lkfm/platform-profile-inventory.schema.json"
