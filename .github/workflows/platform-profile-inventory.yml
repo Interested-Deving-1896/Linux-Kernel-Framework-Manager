@@ -24,10 +24,12 @@ jobs:
   read-only-discovery:
     runs-on: ubuntu-latest
     steps:
+      # LKFM uses Git's SHA-256 object format; initialize it before checkout
+      # so the runner's default SHA-1 repository does not reject the remote.
+      - name: Initialize SHA-256 Git object format
+        run: git init --object-format=sha256 "$GITHUB_WORKSPACE"
       - uses: actions/checkout@v4
         with:
-          # Use the branch ref rather than the synthetic merge SHA. This also
-          # keeps checkout compatible with the repository's restricted fetch.
           ref: ${{ github.event.pull_request.head.ref || github.ref }}
       - uses: actions/setup-python@v5
         with:
