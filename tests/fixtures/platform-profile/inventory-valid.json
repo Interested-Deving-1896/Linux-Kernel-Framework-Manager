@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "captured_at": "2026-12-24T00:00:00Z",
+  "kernel": {
+    "release": "7.5.0-example",
+    "flavour": "fixture-only",
+    "source_revision": "0123456789abcdef0123456789abcdef01234567",
+    "patchset_sha256": null,
+    "config_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "architecture": "x86_64",
+    "build_id": "fixture-not-a-real-build",
+    "artifact_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "config_platform_profile": true,
+    "config_platform_profile_legacy": true
+  },
+  "providers": [
+    {
+      "provider_id": "platform-profile-0",
+      "sysfs_path": "/sys/class/platform-profile/platform-profile-0",
+      "name": "Example EC",
+      "choices": [
+        "low-power",
+        "balanced",
+        "performance"
+      ],
+      "profile": "balanced",
+      "transport": "embedded-controller",
+      "status": "available",
+      "evidence_ref": "fixture://mock-sysfs/provider-0"
+    }
+  ],
+  "legacy_aggregate": {
+    "present": true,
+    "enabled": true
+  },
+  "observation_status": "complete"
+}
