@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://lkfm.example/schemas/platform-profile-inventory.schema.json",
+  "$id": "https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/blob/main/schemas/lkfm/platform-profile-inventory.schema.json",
   "title": "LKFM Platform Profile Inventory",
   "description": "Read-only, provenance-bound snapshot of Linux platform-profile providers. It is not a control request or telemetry record.",
   "type": "object",
