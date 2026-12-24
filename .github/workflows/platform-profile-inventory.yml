@@ -26,9 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Check out the PR head directly; the synthetic merge ref can be stale
-          # or unavailable while a draft PR is being updated.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Use the branch ref rather than the synthetic merge SHA. This also
+          # keeps checkout compatible with the repository's restricted fetch.
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
