@@ -1,0 +1,64 @@
+name: Platform Profile Inventory Contract
+
+on:
+  pull_request:
+    paths:
+      - "tools/platform_profile/**"
+      - "schemas/lkfm/platform-profile-inventory.schema.json"
+      - "tests/test_platform_profile_discover.py"
+      - "tests/fixtures/platform-profile/**"
+      - ".github/workflows/platform-profile-inventory.yml"
+  push:
+    branches: ['**']
+    paths:
+      - "tools/platform_profile/**"
+      - "schemas/lkfm/platform-profile-inventory.schema.json"
+      - "tests/test_platform_profile_discover.py"
+      - "tests/fixtures/platform-profile/**"
+      - ".github/workflows/platform-profile-inventory.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  read-only-discovery:
+    runs-on: ubuntu-latest
+    steps:
+      # GitHub's checkout action initializes SHA-1 repositories, while LKFM
+      # intentionally uses SHA-256 Git objects. Fetch only the required source
+      # files through the read-only Contents API instead of cloning the repo.
+      - name: Fetch contract files through GitHub Contents API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          files=(
+            "tools/platform_profile/discover.py"
+            "tests/test_platform_profile_discover.py"
+            "tests/fixtures/platform-profile/inventory-valid.json"
+            "schemas/lkfm/platform-profile-inventory.schema.json"
+          )
+          for path in "${files[@]}"; do
+            mkdir -p "$(dirname "$path")"
+            gh api "repos/${SOURCE_REPOSITORY}/contents/${path}?ref=${SOURCE_REF}" \
+              --jq '.content' | base64 --decode > "$path"
+          done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run discovery contract tests
+        run: python -m unittest discover -s tests -p 'test_platform_profile_discover.py' -v
+      - name: Validate schema and synthetic fixture
+        run: |
+          python -m pip install --disable-pip-version-check jsonschema==4.25.1
+          python - <<'PY'
+          import json
+          from jsonschema import Draft202012Validator, FormatChecker
+          from pathlib import Path
+          schema = json.loads(Path("schemas/lkfm/platform-profile-inventory.schema.json").read_text())
+          fixture = json.loads(Path("tests/fixtures/platform-profile/inventory-valid.json").read_text())
+          Draft202012Validator.check_schema(schema)
+          Draft202012Validator(schema, format_checker=FormatChecker()).validate(fixture)
+          PY
