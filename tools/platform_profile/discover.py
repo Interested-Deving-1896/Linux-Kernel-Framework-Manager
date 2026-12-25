@@ -57,7 +57,9 @@ def discover_provider(path: Path) -> dict[str, Any]:
     choices_text = _read_text(path / "choices")
     profile = _read_text(path / "profile")
     choices = list(dict.fromkeys(choices_text.split())) if choices_text is not None else []
-    available = name is not None and bool(name) and choices_text is not None and profile is not None and bool(profile)
+    # A readable but empty choices file, or a current profile outside this
+    # provider's own choices, is not a confirmed available capability.
+    available = bool(name) and bool(choices) and profile is not None and profile in choices
     return {
         "provider_id": path.name,
         "sysfs_path": f"/sys/class/platform-profile/{path.name}",
