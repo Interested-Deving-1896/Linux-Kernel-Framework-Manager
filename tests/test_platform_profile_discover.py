@@ -63,6 +63,18 @@ class PlatformProfileDiscoveryTests(unittest.TestCase):
         self.assertEqual(result["observation_status"], "partial")
         self.assertEqual(result["providers"][0]["status"], "indeterminate")
 
+    def test_empty_choices_are_indeterminate(self):
+        self.provider("platform-profile-0", "", "balanced\n")
+        result = build_inventory(self.sysfs, self.legacy, self.context)
+        self.assertEqual(result["observation_status"], "partial")
+        self.assertEqual(result["providers"][0]["status"], "indeterminate")
+
+    def test_profile_outside_provider_choices_is_indeterminate(self):
+        self.provider("platform-profile-0", "quiet balanced\n", "performance\n")
+        result = build_inventory(self.sysfs, self.legacy, self.context)
+        self.assertEqual(result["observation_status"], "partial")
+        self.assertEqual(result["providers"][0]["status"], "indeterminate")
+
     def test_missing_sysfs_root_is_indeterminate(self):
         result = build_inventory(self.root / "missing", self.legacy, self.context)
         self.assertEqual(result["observation_status"], "indeterminate")
