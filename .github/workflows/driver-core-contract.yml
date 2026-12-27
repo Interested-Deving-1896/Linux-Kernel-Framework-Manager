@@ -27,9 +27,8 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          # Avoid depending on GitHub's synthetic PR merge ref, which can
-          # briefly be unavailable after a branch update.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Check out the actual branch instead of GitHub's synthetic PR merge ref.
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
