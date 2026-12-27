@@ -70,6 +70,14 @@ Missing, stale, contradictory or incomplete evidence is `indeterminate`, never a
 - Preserve the kernel's default-deny driver-override behavior. Do not recommend the global boot parameter as a routine workaround.
 - A tainted match must be reported as tainted and must not be represented as equivalent to an untainted driver opt-in.
 
+## Flavour source-readiness snapshot (2026-12-27)
+
+The exact source checks performed for this integration found:
+- **XanMod:** official `xanmod/linux` default branch `7.3`; latest observed release tag `7.3.11-xanmod1` at source commit `519d720f0e1f757760916b2aa67ef1994bffbf33` (2026-12-25). The checked branch/tag listings did not contain a 7.5 branch or tag.
+- **Liquorix:** upstream `damentz/liquorix-package` latest observed `x.y/master` branch `7.3/master` at package commit `ce0ac4c73edb79dd3b963865748fa4a44c4935e5`. The checked branch listing did not contain a 7.5/master package branch.
+
+These are dated upstream readiness observations, not 7.5 qualification evidence. The Liquorix package commit is not a Linux kernel source commit and must not be stored as one. Recheck the official upstream branch/tag APIs before any source integration. Until each flavour has an exact 7.5 source commit, patch/config evidence and a successful build, its 7.5 source status remains indeterminate. Do not infer downstream support from the upstream Linux merge alone.
+
 ## Flavour and userspace ownership
 
 - **LKFM:** canonical source anchors, schema, evidence provenance, compatibility and fail-closed qualification.
