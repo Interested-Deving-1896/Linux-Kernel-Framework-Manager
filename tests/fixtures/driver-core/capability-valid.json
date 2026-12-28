@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_class": "synthetic_fixture",
+  "kernel": {
+    "release": "7.5.0-rc1-example",
+    "source_commit": "f2ff61f518c31c511059a2891418024190ad34ae",
+    "architecture": "x86_64",
+    "config_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "flavour": {
+    "name": "example-only",
+    "patch_queue_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "build_id": "synthetic-no-build"
+  },
+  "provenance": {
+    "observed_at": "2026-12-26T00:00:00Z",
+    "source_uri": "https://github.com/torvalds/linux/commit/f2ff61f518c31c511059a2891418024190ad34ae",
+    "artifact_sha256": null
+  },
+  "driver_override": {
+    "default_policy": "per_driver_opt_in",
+    "driver": "example_driver",
+    "driver_opt_in": "unknown",
+    "global_escape_hatch": "unknown",
+    "kernel_taint": "unknown",
+    "module_taint": "unknown"
+  },
+  "rust_driver": {
+    "rust_enabled": "unknown",
+    "lifecycle_api": "unknown",
+    "devres_lifetime": "unknown"
+  },
+  "pci_sriov_vfio": {
+    "rust_pci_helpers": "unknown",
+    "sriov_pf_callbacks": "unknown",
+    "vf_registration": "unknown",
+    "typed_pf_vf_data": "unknown",
+    "vf_teardown_ordering": "unknown",
+    "vfio_abstractions": "unknown",
+    "dma_ownership_checked": "unknown",
+    "concrete_driver_support": "unknown"
+  },
+  "qualification": {
+    "status": "indeterminate",
+    "notes": [
+      "Synthetic schema fixture only; no kernel build, runtime observation, device driver or hardware qualification is represented."
+    ]
+  }
+}

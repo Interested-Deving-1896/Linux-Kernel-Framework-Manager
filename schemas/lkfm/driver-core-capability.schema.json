@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/lkfm/schemas/driver-core-capability.schema.json",
+  "title": "LKFM Driver Core Capability Observation",
+  "description": "Versioned evidence record for Linux Driver Core, driver_override, Rust PCI, SR-IOV and VFIO capabilities. Fixtures are not runtime proof.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_class",
+    "kernel",
+    "flavour",
+    "provenance",
+    "driver_override",
+    "rust_driver",
+    "pci_sriov_vfio",
+    "qualification"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "evidence_class": {
+      "enum": [
+        "synthetic_fixture",
+        "upstream_source",
+        "flavour_source",
+        "config",
+        "build",
+        "runtime_snapshot",
+        "functional_test",
+        "hardware_qualification"
+      ]
+    },
+    "kernel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release",
+        "source_commit"
+      ],
+      "properties": {
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40,64}$"
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "flavour": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patch_queue_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "build_id": {
+          "type": "string"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed_at",
+        "source_uri",
+        "artifact_sha256"
+      ],
+      "properties": {
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "driver_override": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_policy",
+        "driver_opt_in",
+        "global_escape_hatch",
+        "kernel_taint",
+        "module_taint",
+        "driver"
+      ],
+      "properties": {
+        "default_policy": {
+          "const": "per_driver_opt_in"
+        },
+        "driver": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driver_opt_in": {
+          "enum": [
+            "opted_in",
+            "not_opted_in",
+            "unknown"
+          ]
+        },
+        "global_escape_hatch": {
+          "enum": [
+            "enabled",
+            "disabled",
+            "unknown"
+          ]
+        },
+        "kernel_taint": {
+          "enum": [
+            "tainted",
+            "untainted",
+            "unknown"
+          ]
+        },
+        "module_taint": {
+          "enum": [
+            "tainted",
+            "untainted",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "rust_driver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rust_enabled",
+        "lifecycle_api",
+        "devres_lifetime"
+      ],
+      "properties": {
+        "rust_enabled": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "lifecycle_api": {
+          "enum": [
+            "present",
+            "absent",
+            "unknown"
+          ]
+        },
+        "devres_lifetime": {
+          "enum": [
+            "verified",
+            "not_verified",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "pci_sriov_vfio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rust_pci_helpers",
+        "sriov_pf_callbacks",
+        "vf_registration",
+        "typed_pf_vf_data",
+        "vf_teardown_ordering",
+        "vfio_abstractions",
+        "dma_ownership_checked",
+        "concrete_driver_support"
+      ],
+      "properties": {
+        "rust_pci_helpers": {
+          "enum": [
+            "present",
+            "absent",
+            "unknown"
+          ]
+        },
+        "sriov_pf_callbacks": {
+          "enum": [
+            "present",
+            "absent",
+            "unknown"
+          ]
+        },
+        "vf_registration": {
+          "enum": [
+            "present",
+            "absent",
+            "unknown"
+          ]
+        },
+        "typed_pf_vf_data": {
+          "enum": [
+            "present",
+            "absent",
+            "unknown"
+          ]
+        },
+        "vf_teardown_ordering": {
+          "enum": [
+            "verified",
+            "not_verified",
+            "unknown"
+          ]
+        },
+        "vfio_abstractions": {
+          "enum": [
+            "present",
+            "absent",
+            "unknown"
+          ]
+        },
+        "dma_ownership_checked": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "concrete_driver_support": {
+          "enum": [
+            "verified",
+            "not_verified",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "notes"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "partial",
+            "indeterminate"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
